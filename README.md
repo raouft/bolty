@@ -2,6 +2,11 @@
 
 Bolty is a local-first Gmail client with a shared core that ships on multiple surfaces: a Chrome MV3 extension and a native macOS app (`native/`: Rust core + SwiftUI).
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mac-inbox-dark.webp">
+  <img src="docs/mac-inbox-light.webp" alt="The Bolty macOS app showing a unified inbox for two accounts, with labels, attachments and unread mail. All mail shown is invented.">
+</picture>
+
 ## Features
 
 - Fast Gmail sync: OAuth, thread/label sync, history deltas, instant push through a content-free relay, offline mutation queue
