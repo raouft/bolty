@@ -24,6 +24,8 @@ final class ThreadFind {
     private var search: EmailBody.Search?
     private var at = 0
     private var texts: [String: EmailBody.PlainText] = [:]
+    /// Emails with the text that still need a web view.
+    private var unopened: Set<String> = []
     @ObservationIgnored var fieldFocused = false
     /// The reply the keyboard came from, and goes back to.
     @ObservationIgnored weak var returnTo: NSView?
@@ -45,6 +47,7 @@ final class ThreadFind {
         indexing?.cancel()
         model?.keepOpen(found)
         found = []
+        unopened = []
         search = nil
         texts = [:]
         mark()
@@ -71,7 +74,7 @@ final class ThreadFind {
 
     /// Every email with the text has been searched, so "No results" is final.
     var settled: Bool {
-        search != nil && !texts.isEmpty && bodies.count == found.count && bodies.allSatisfy { $0.body.matches?.search == search }
+        search != nil && !texts.isEmpty && unopened.isEmpty && bodies.count == found.count && bodies.allSatisfy { $0.body.matches?.search == search }
     }
 
     var current: Match? {
@@ -98,16 +101,10 @@ final class ThreadFind {
         }
     }
 
-    /// Each email found gets a web view, so this waits for a pause in typing.
     private func queryChanged() {
-        typing?.cancel()
         guard isOpen else { return }
-        typing = Task {
-            try? await Task.sleep(for: .milliseconds(120))
-            guard !Task.isCancelled else { return }
-            at = 0
-            run()
-        }
+        at = 0
+        run()
     }
 
     /// Reads the text of emails not read yet; deleted ones count only once opened.
@@ -124,7 +121,10 @@ final class ThreadFind {
         }
     }
 
+    /// Marks emails that have a web view right away; making one for each of the rest waits for a pause in typing.
     private func run() {
+        typing?.cancel()
+        unopened = []
         let needle = Self.compact(query)
         guard !needle.isEmpty else {
             search = nil
@@ -137,13 +137,23 @@ final class ThreadFind {
         let quotes = ids.isEmpty && !texts.isEmpty
         if quotes { ids = texts.filter { has($1.all) }.map(\.key) }
         search = EmailBody.Search(query: query, quotes: quotes)
-        found = Set(ids)
-        for message in model?.detail?.messages ?? [] where found.contains(message.id) { model?.loadBody(message.id) }
+        found = Set(ids.filter { found.contains($0) || model?.bodies[$0] != nil })
+        unopened = Set(ids).subtracting(found)
         mark()
+        guard !unopened.isEmpty else { return }
+        typing = Task {
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !Task.isCancelled else { return }
+            found.formUnion(unopened)
+            for message in model?.detail?.messages ?? [] where unopened.contains(message.id) { model?.loadBody(message.id) }
+            unopened = []
+        }
     }
 
     private func mark() {
-        for (id, body) in model?.bodies ?? [:] { body.search = found.contains(id) ? search : nil }
+        // The first email's first match is the current one, so it's painted as that from the start.
+        let first = at == 0 ? bodies.first?.id : nil
+        for (id, body) in model?.bodies ?? [:] { body.find(found.contains(id) ? search : nil, marking: id == first ? 0 : nil) }
     }
 
     /// find-in-email.ts `compact`: without accents, case, invisible characters or spaces.

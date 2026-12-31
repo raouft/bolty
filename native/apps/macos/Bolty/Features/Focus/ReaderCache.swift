@@ -344,14 +344,12 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
         return [compact(body.textContent), all];
       };
 
-      const find = (query, quotes) => {
-        const needle = fold(query).replace(/\s+/g, " ").trim();
+      // Kept between keystrokes, until what shows changes.
+      let cached = null;
+      document.addEventListener("toggle", () => { cached = null; }, true);
+      window.addEventListener("resize", () => { cached = null; });
+      const visibleText = () => {
         const body = document.body;
-        if (!needle || !body) return [];
-
-        const opened = quotes ? [...document.querySelectorAll("details.bolty-quote:not([open])")] : [];
-        for (const quote of opened) quote.open = true;
-
         const boxes = new Map();
         const boxOf = (element) => {
           let box = boxes.get(element);
@@ -394,6 +392,17 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
             offset = end;
           }
         }
+        return { text, nodes, starts, ends };
+      };
+
+      const find = (query, quotes) => {
+        const needle = fold(query).replace(/\s+/g, " ").trim();
+        if (!needle || !document.body) return [];
+
+        const opened = quotes ? [...document.querySelectorAll("details.bolty-quote:not([open])")] : [];
+        for (const quote of opened) quote.open = true;
+        if (opened.length) cached = null;
+        const { text, nodes, starts, ends } = (cached ??= visibleText());
 
         const found = [];
         for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + needle.length)) {
@@ -403,7 +412,10 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
           range.setEnd(nodes[end], ends[end]);
           found.push(range);
         }
-        for (const quote of opened) if (!found.some((range) => range.intersectsNode(quote))) quote.open = false;
+        for (const quote of opened) if (!found.some((range) => range.intersectsNode(quote))) {
+          quote.open = false;
+          cached = null;
+        }
         return found;
       };
 
@@ -456,13 +468,7 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
     """#
 
     /// Text to mark; nil for none.
-    @ObservationIgnored var search: Search? {
-        didSet {
-            guard oldValue != search else { return }
-            marked = -1
-            runSearch()
-        }
-    }
+    @ObservationIgnored private(set) var search: Search?
     @ObservationIgnored private var marked = -1
     /// How many matches the last search found.
     private(set) var matches: (search: Search, count: Int)?
@@ -598,6 +604,14 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
             document.documentElement.style.setProperty('--bolty-find-current', '\(Self.hex(NSColor(palette.findCurrent)))');
             """, in: nil, in: .defaultClient)
         if search != nil { runSearch() }
+    }
+
+    /// Marks a search's matches, `index` more strongly than the rest.
+    func find(_ search: Search?, marking index: Int?) {
+        guard search != self.search else { return }
+        self.search = search
+        marked = index ?? -1
+        runSearch()
     }
 
     private func runSearch() {

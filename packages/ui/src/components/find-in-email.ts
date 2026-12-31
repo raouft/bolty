@@ -25,15 +25,25 @@ export function emailText(html: string): EmailText {
   return { text: compact(body.textContent ?? ''), all };
 }
 
-/** Finds visible text, also across styling and wrapped lines but not across paragraphs. Mirrors ReaderCache.swift `findBridge`. */
-export function findInEmail(doc: Document, query: string, quotes: boolean): Range[] {
-  const needle = fold(query).replace(/\s+/g, ' ').trim();
+interface VisibleText {
+  text: string;
+  nodes: Text[];
+  starts: number[];
+  ends: number[];
+}
+
+/** Kept between keystrokes, until what shows changes; null then. */
+const cached = new WeakMap<Document, VisibleText | null>();
+
+function visibleText(doc: Document): VisibleText {
+  const known = cached.get(doc);
+  if (known) return known;
+  if (!cached.has(doc)) {
+    const forget = () => cached.set(doc, null);
+    doc.addEventListener('toggle', forget, true);
+    doc.defaultView?.addEventListener('resize', forget);
+  }
   const body = doc.body;
-  if (!needle || !body) return [];
-
-  const opened = quotes ? [...doc.querySelectorAll<HTMLDetailsElement>('details.bolty-quote:not([open])')] : [];
-  for (const quote of opened) quote.open = true;
-
   const view = doc.defaultView!;
   const boxes = new Map<Element, { block: Element; visible: boolean }>();
   const boxOf = (element: Element) => {
@@ -84,6 +94,20 @@ export function findInEmail(doc: Document, query: string, quotes: boolean): Rang
       offset = end;
     }
   }
+  const read = { text, nodes, starts, ends };
+  cached.set(doc, read);
+  return read;
+}
+
+/** Finds visible text, also across styling and wrapped lines but not across paragraphs. Mirrors ReaderCache.swift `findBridge`. */
+export function findInEmail(doc: Document, query: string, quotes: boolean): Range[] {
+  const needle = fold(query).replace(/\s+/g, ' ').trim();
+  if (!needle || !doc.body) return [];
+
+  const opened = quotes ? [...doc.querySelectorAll<HTMLDetailsElement>('details.bolty-quote:not([open])')] : [];
+  for (const quote of opened) quote.open = true;
+  if (opened.length && cached.has(doc)) cached.set(doc, null);
+  const { text, nodes, starts, ends } = visibleText(doc);
 
   const ranges: Range[] = [];
   for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + needle.length)) {
@@ -93,7 +117,11 @@ export function findInEmail(doc: Document, query: string, quotes: boolean): Rang
     range.setEnd(nodes[end], ends[end]);
     ranges.push(range);
   }
-  for (const quote of opened) if (!ranges.some((range) => range.intersectsNode(quote))) quote.open = false;
+  for (const quote of opened) {
+    if (ranges.some((range) => range.intersectsNode(quote))) continue;
+    quote.open = false;
+    cached.set(doc, null);
+  }
   return ranges;
 }
 
