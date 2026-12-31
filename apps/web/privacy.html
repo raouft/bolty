@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+    <link rel="icon" type="image/svg+xml" href="./src/favicon.svg" />
+    <title>Bolty privacy policy</title>
+    <style>
+      body { font: 16px/1.6 -apple-system, system-ui, sans-serif; max-width: 680px; margin: 48px auto; padding: 0 20px; color: #1d1d1f; }
+      h1 { font-size: 28px; } h2 { font-size: 19px; margin-top: 32px; }
+      @media (prefers-color-scheme: dark) { body { background: #111; color: #e8e8e8; } a { color: #8ab4ff; } }
+    </style>
+  </head>
+  <body>
+    <h1>Bolty privacy policy</h1>
+    <p>Last updated: 30 December 2026</p>
+
+    <p>Bolty is a Gmail client that runs on your device. Your mail stays on your device, and nobody else can read it, including the people who make Bolty.</p>
+
+    <h2>What Bolty accesses</h2>
+    <p>When you sign in with Google, Bolty asks for these permissions:</p>
+    <ul>
+      <li><code>gmail.modify</code>: read, send, label, archive and delete your mail, so it can act as your mail client.</li>
+      <li><code>userinfo.email</code> and <code>userinfo.profile</code>: your address, name and picture, so it can show which account is signed in.</li>
+    </ul>
+
+    <h2>Where your data goes</h2>
+    <ul>
+      <li><strong>Mail and drafts</strong> are downloaded straight from Google to a local database in your browser or Mac app. They are never sent to Bolty.</li>
+      <li><strong>Google sign-in tokens</strong> stay on your device, in the extension's local storage or the Mac's Keychain. They are sent to Google, and a short-lived access token is sent to the Bolty relay when a device registers, to confirm the account is yours. The relay checks it with Google and doesn't keep it.</li>
+      <li><strong>New-mail notifications</strong> go through the Bolty relay. Google tells the relay that an account changed, giving only the account's email address and a change number. The relay stores just a keyed hash of that address and your device's push endpoint, then sends your device a "check now" signal with no content. It never receives your messages, subjects or contacts.</li>
+      <li><strong>View tracking</strong> is off unless you turn it on. Mail you send then carries an invisible image that loads from the relay when the mail is viewed. For each tracked mail the relay stores a hashed random token, a keyed hash of your address and the times the image loaded, and deletes them after 90 days. It does not learn who the mail was sent to or what it says.</li>
+      <li><strong>AI apps</strong> can use your mail only if you turn on the MCP server in the Mac app and connect them. What they read is then handled under their own privacy policies.</li>
+      <li><strong>Sender logos and links</strong> may be looked up using DNS over HTTPS (Cloudflare) and fetched from the sender's own domain, the same way any mail client shows them.</li>
+    </ul>
+
+    <h2>What Bolty does not do</h2>
+    <ul>
+      <li>It has no analytics or advertising, and does not track how you use it.</li>
+      <li>It does not sell, share or transfer your data to third parties.</li>
+      <li>It does not use your data for anything other than providing the mail client.</li>
+      <li>It does not use your data to train AI or machine-learning models.</li>
+    </ul>
+    <p>Bolty's use of information received from Google APIs follows the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including its Limited Use requirements.</p>
+
+    <h2>Deleting your data</h2>
+    <p>Sign out of an account in Bolty, or remove the extension, to delete the local copy of that account's data. You can revoke Bolty's access at any time at <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>. The relay forgets a device after 30 days without contact, and it never logs email addresses.</p>
+
+    <h2>Contact</h2>
+    <p><a href="mailto:hello@raouft.ca">hello@raouft.ca</a></p>
+  </body>
+</html>

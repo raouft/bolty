@@ -1,0 +1,338 @@
+@import "@fontsource/ibm-plex-serif/400.css";
+@import "@fontsource/ibm-plex-serif/500.css";
+@import "@fontsource/ibm-plex-serif/400-italic.css";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+/* Explicit sources: this stylesheet is consumed from app packages whose cwd
+   does not contain the shared UI, so auto-detection would miss it. */
+@source "./";
+
+@import "tw-animate-css";
+@import "./tokens.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Thin.otf") format("opentype");
+  font-style: normal;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-ThinItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 100;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Light.otf") format("opentype");
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-LightItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-RegularItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Medium.otf") format("opentype");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-MediumItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Semibold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-SemiboldItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Bold.otf") format("opentype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-BoldItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-Black.otf") format("opentype");
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Calibre";
+  src: url("./assets/fonts/calibre/Calibre-BlackItalic.otf") format("opentype");
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  --serif-family: "IBM Plex Serif", Georgia, serif;
+  --mono-family: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --app-font-family:
+    "Calibre",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Segoe UI Symbol",
+    "Noto Color Emoji",
+    sans-serif;
+  --font-sans: var(--app-font-family);
+  --default-font-family: var(--app-font-family);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: var(--app-font-family);
+  --font-serif: var(--serif-family);
+  --font-mono: var(--mono-family);
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-bg-3: var(--bg-3);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-2: var(--accent-2);
+  --color-warn: var(--warn);
+  --color-star: var(--star);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  html {
+    font-family: var(--app-font-family);
+  }
+
+  * {
+    border-color: var(--line);
+    @apply outline-accent/50;
+    font-family: var(--app-font-family);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--app-font-family);
+  }
+
+  /* Matches the macOS app: every clickable shows the pointing hand. */
+  button:not(:disabled),
+  [role="button"],
+  [role="menuitem"],
+  [role="tab"],
+  [role="option"],
+  [role="checkbox"],
+  a[href],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font-family: var(--app-font-family);
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    font-variation-settings: inherit;
+  }
+}
+
+/* App globals (ported from mockup "EMail Client v4.html") */
+/* InboxLoading: three pulsing dots after the status message. */
+.loading-dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.35;
+  animation: loading-dot 1.2s ease-in-out infinite;
+}
+.loading-dots span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.loading-dots span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes loading-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dots span {
+    animation: none;
+    opacity: 0.7;
+  }
+}
+
+@keyframes fadein {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  /* Instant icon-action tooltips: <button data-tip="Archive (E)"> */
+  [data-tip] {
+    position: relative;
+  }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 50%;
+    translate: -50% 0;
+    z-index: 60;
+    white-space: nowrap;
+    pointer-events: none;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--app-font-family);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    box-shadow: 0 6px 16px oklch(0.2 0.01 60 / 0.2);
+    opacity: 0;
+    transition: opacity 120ms ease;
+    transition-delay: 0ms;
+  }
+  [data-tip]:hover::after {
+    opacity: 1;
+    transition-delay: 350ms;
+  }
+
+  .app-root {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Seamless, auto-hiding scrollbars — transparent track, thin thumb that
+     fades in only while hovering the scroll area. */
+  .app-root * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .app-root *:hover {
+    scrollbar-color: oklch(0.7 0.01 60 / 0.38) transparent;
+  }
+  .app-root ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .app-root ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .app-root ::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 160ms ease;
+  }
+  .app-root :hover::-webkit-scrollbar-thumb {
+    background-color: oklch(0.68 0.01 60 / 0.4);
+  }
+  .app-root ::-webkit-scrollbar-thumb:hover {
+    background-color: oklch(0.55 0.01 60 / 0.55);
+  }
+  .app-root ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* The fixed reader header and its scrollable message column reserve identical
+   scrollbar space, keeping the title rule exactly aligned with the email cards. */
+.reader-content-column {
+  scrollbar-gutter: stable;
+}

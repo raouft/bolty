@@ -1,0 +1,52 @@
+name: Bolty
+options:
+  bundleIdPrefix: app.bolty
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  BoltyCore:
+    path: BoltyCore
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ARCHS: arm64
+    DEAD_CODE_STRIPPING: YES
+targets:
+  Bolty:
+    type: application
+    platform: macOS
+    sources: [Bolty]
+    configFiles:
+      Debug: Config/Local.xcconfig
+      Release: Config/Local.xcconfig
+    info:
+      path: Bolty/Resources/Info.plist
+      properties:
+        BoltyRelayURL: $(BOLTY_RELAY_URL)
+        BoltyGoogleClientID: $(BOLTY_GOOGLE_DESKTOP_CLIENT_ID)
+        BoltyGoogleClientSecret: $(BOLTY_GOOGLE_DESKTOP_CLIENT_SECRET)
+        CFBundleDisplayName: $(BOLTY_DISPLAY_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.productivity
+    dependencies:
+      - package: BoltyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.bolty.mac
+        PRODUCT_NAME: Bolty
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_ENTITLEMENTS: Bolty/Resources/Bolty.entitlements
+        BOLTY_DISPLAY_NAME: Bolty
+      configs:
+        # Dev builds get their own container and keychain items so they never share a mailbox with the installed app.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: app.bolty.mac.dev
+          BOLTY_DISPLAY_NAME: Bolty Dev

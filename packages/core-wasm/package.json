@@ -1,0 +1,22 @@
+{
+  "name": "@bolty/core-wasm",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./pkg/bolty_wasm.d.ts",
+      "default": "./pkg/bolty_wasm.js"
+    },
+    "./bolty_wasm_bg.wasm": "./pkg/bolty_wasm_bg.wasm",
+    "./ui-spec.json": "./pkg/ui-spec.json"
+  },
+  "scripts": {
+    "build": "bash ../../native/scripts/build-wasm.sh release",
+    "dev": "bun ../../scripts/dev-core.ts",
+    "test:smoke": "playwright test -c smoke/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}

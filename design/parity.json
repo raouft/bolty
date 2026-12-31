@@ -1,0 +1,180 @@
+{
+  "$comment": "Pairs extension UI files (packages/ui/src) with their macOS counterparts (native/apps/macos/Bolty). scripts/check-parity.ts fails when a change touches one side of a pair but not the other. Every UI file must be listed exactly once: in a pair, or under extensionOnly/macosOnly with the reason.",
+  "pairs": {
+    "app state, shell and commands": {
+      "extension": [
+        "components/BoltyApp.svelte",
+        "components/WorkspaceShell.svelte",
+        "workspace/actions.ts",
+        "workspace/copy-message.ts",
+        "workspace/errors.ts",
+        "workspace/loaders.ts",
+        "workspace/model.ts",
+        "workspace/navigation-history.ts",
+        "workspace/settings-sync.ts",
+        "workspace/shortcuts.ts",
+        "workspace/state.svelte.ts",
+        "workspace/sync-status.ts",
+        "workspace/toast.svelte.ts",
+        "workspace/undo.svelte.ts"
+      ],
+      "macos": [
+        "App/AppModel.swift",
+        "App/BoltyApp.swift",
+        "App/Commands.swift",
+        "App/KeyboardController.swift",
+        "Features/Drafts/DraftsSurface.swift",
+        "Features/Shell/Shell.swift"
+      ]
+    },
+    "top bar and menus": {
+      "extension": [
+        "components/AccountAvatar.svelte",
+        "components/AccountRail.svelte",
+        "components/Dropdown.svelte",
+        "components/FolderMenu.svelte",
+        "components/SyncPill.svelte",
+        "components/RailTile.svelte",
+        "components/TopBar.svelte",
+        "components/ViewTabs.svelte",
+        "workspace/menus.ts",
+        "workspace/rail.ts"
+      ],
+      "macos": ["Features/Shell/AccountRail.swift", "Features/Shell/Dropdown.swift", "Features/Shell/TopBar.swift"]
+    },
+    "thread list": {
+      "extension": [
+        "components/DayGroupHeader.svelte",
+        "components/DraftRow.svelte",
+        "components/ListView.svelte",
+        "components/SenderAvatar.svelte",
+        "components/ThreadRow.svelte",
+        "workspace/logos.svelte.ts",
+        "workspace/selection.svelte.ts",
+        "workspace/views.ts"
+      ],
+      "macos": [
+        "Features/List/ListModel.swift",
+        "Features/List/ListSurface.swift",
+        "Features/List/LogoStore.swift",
+        "Support/Formatting.swift"
+      ]
+    },
+    "reader": {
+      "extension": [
+        "components/AttachmentPreview.svelte",
+        "components/FocusView.svelte",
+        "workspace/attachment-preview.ts",
+        "workspace/message-folds.svelte.ts",
+        "components/PageBackButton.svelte",
+        "components/PageTitle.svelte",
+        "components/email-body-frame.svelte",
+        "components/email-frame-lifecycle.ts",
+        "components/inline-images.ts"
+      ],
+      "macos": [
+        "Features/Focus/EmailBodyView.swift",
+        "Features/Focus/FocusModel.swift",
+        "Features/Focus/FocusView.swift",
+        "Features/Focus/ReaderCache.swift",
+        "Features/Shell/PageHeader.swift"
+      ]
+    },
+    "composer": {
+      "extension": [
+        "components/BodyField.svelte",
+        "components/ComposerCard.svelte",
+        "components/ComposerPane.svelte",
+        "components/FormatBar.svelte",
+        "components/RecipientInput.svelte",
+        "components/rich-text.ts"
+      ],
+      "macos": [
+        "Features/Compose/ComposerModel.swift",
+        "Features/Compose/ComposerPane.swift",
+        "Features/Compose/FormatBar.swift",
+        "Features/Compose/RecipientField.swift",
+        "Features/Compose/RichTextEditor.swift",
+        "Features/Compose/TextFormatting.swift"
+      ]
+    },
+    "shared UI spec": {
+      "extension": ["ui-spec.ts"],
+      "macos": ["Support/UISpec.swift"]
+    },
+    "command palette": {
+      "extension": ["components/CommandPalette.svelte"],
+      "macos": ["Features/Overlays/CommandPalette.swift"]
+    },
+    "search": {
+      "extension": ["components/SearchView.svelte"],
+      "macos": ["Features/Search/SearchView.swift"]
+    },
+    "overlays and dialogs": {
+      "extension": [
+        "components/Backdrop.svelte",
+        "components/BulkBar.svelte",
+        "components/DateTimePicker.svelte",
+        "components/HelpOverlay.svelte",
+        "components/InboxLoading.svelte",
+        "components/Modal.svelte",
+        "components/SignInScreen.svelte",
+        "components/SyncNoticeBar.svelte",
+        "components/ToastHost.svelte",
+        "components/WhenDialog.svelte"
+      ],
+      "macos": ["Features/Overlays/Overlays.swift"]
+    },
+    "settings": {
+      "extension": [
+        "components/SegmentedControl.svelte",
+        "components/SettingsRow.svelte",
+        "components/SettingsView.svelte",
+        "components/SignatureEditor.svelte",
+        "components/SnippetsSection.svelte",
+        "components/Toggle.svelte",
+        "settings.ts",
+        "workspace/signature-buffer.ts"
+      ],
+      "macos": [
+        "Features/Settings/SettingsControls.swift",
+        "Features/Settings/SettingsView.swift",
+        "Features/Settings/SignatureEditor.swift",
+        "Features/Settings/SnippetsSection.swift"
+      ]
+    },
+    "empty states": {
+      "extension": ["components/EmptyState.svelte", "workspace/empty-state.ts"],
+      "macos": ["Support/EmptyState.swift"]
+    },
+    "theme and primitives": {
+      "extension": ["app.css", "assets", "components/BoltySymbol.svelte", "components/Icon.svelte", "components/KeyCap.svelte", "icons.ts", "motion.ts"],
+      "macos": ["Resources/Assets.xcassets", "Support/Theme.swift"]
+    },
+    "tooltips": {
+      "extension": ["components/LinkStatus.svelte", "components/TooltipHost.svelte", "tooltip.svelte.ts"],
+      "macos": ["Support/Tooltip.swift"]
+    }
+  },
+  "extensionOnly": {
+    "components/PopupSurface.svelte": "Chrome toolbar popup has no macOS surface",
+    "components/PopupThreadPreview.svelte": "Chrome toolbar popup has no macOS surface",
+    "components/SidepanelSurface.svelte": "Chrome side panel has no macOS surface",
+    "core.ts": "wasm core bridge; macOS calls the core through UniFFI",
+    "index.ts": "package exports",
+    "performance.ts": "web performance tracking",
+    "platform.ts": "browser host adapter",
+    "tokens.css": "generated by bun run tokens",
+    "workspace/index.ts": "barrel exports"
+  },
+  "macosOnly": {
+    "App/Background.swift": "keeps the app running for the MCP server; the browser runs the extension",
+    "App/NavigationGestures.swift": "browsers already go back and forward from mouse buttons and trackpad swipes",
+    "Features/List/ThreadTable.swift": "AppKit table hosting the list rows; browsers already scroll the DOM list off the main thread",
+    "Features/Settings/McpSection.swift": "the MCP server listens on this Mac, which an extension can't do",
+    "Support/CoreBridge.swift": "UniFFI core bridge and keychain sessions",
+    "Support/Palette.swift": "generated by bun run tokens",
+    "Support/WheelScroll.swift": "browsers already ease mouse-wheel scrolling",
+    "Support/WindowChrome.swift": "native window chrome"
+  }
+}

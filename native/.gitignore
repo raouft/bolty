@@ -1,0 +1,6 @@
+target/
+apps/macos/Generated/
+apps/macos/*.xcodeproj/
+apps/macos/build/
+apps/macos/Config/Local.xcconfig
+apps/macos/Bolty/Resources/Info.plist

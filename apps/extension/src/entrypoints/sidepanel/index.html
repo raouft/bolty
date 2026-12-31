@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script src="/theme-boot.js"></script>
+    <style>
+      html { background: #fcfbf9; }
+      html.dark { background: #232529; }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <!-- Shown when the app never mounts: its scripts failed to load (in dev, the dev server is down). -->
+    <div id="boot-fallback" data-dev="%DEV%">
+      <p class="title">Bolty didn’t load</p>
+      <p>Close this window and open Bolty again.</p>
+      <p class="dev">Dev build: start the dev server with <code>bun run dev</code>, then reload.</p>
+    </div>
+    <style>
+      #boot-fallback {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        gap: 6px;
+        text-align: center;
+        font: 13.5px/1.5 system-ui, sans-serif;
+        color: #6b6f76;
+        background: #fcfbf9;
+        opacity: 0;
+        animation: boot-fallback-in 0.2s 1.5s forwards;
+      }
+      #boot-fallback p { margin: 0; }
+      #boot-fallback .title { font-size: 17px; font-weight: 600; color: #1d1f23; }
+      #boot-fallback .dev { display: none; margin-top: 10px; }
+      #boot-fallback[data-dev='true'] .dev { display: block; }
+      #app:not(:empty) ~ #boot-fallback { display: none; }
+      @media (prefers-color-scheme: dark) {
+        #boot-fallback { color: #9a9ea6; background: #232529; }
+        #boot-fallback .title { color: #eceef1; }
+      }
+      @keyframes boot-fallback-in { to { opacity: 1; } }
+    </style>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
+

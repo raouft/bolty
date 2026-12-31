@@ -1,0 +1,12 @@
+<!doctype html>
+<script>
+	window.runWorker = (step) =>
+		new Promise((resolve) => {
+			const worker = new Worker('./worker.js', { type: 'module' });
+			worker.onmessage = ({ data }) => {
+				worker.terminate();
+				resolve(data);
+			};
+			worker.postMessage(step);
+		});
+</script>

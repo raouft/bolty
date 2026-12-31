@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Used as AR_wasm32_unknown_unknown by native/.cargo/config.toml.
+# Archiver for C code built to wasm32; macOS ar cannot index wasm objects.
+exec "$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-ar" "$@"

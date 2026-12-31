@@ -1,0 +1,4 @@
+[bindings.swift]
+module_name = "BoltyModel"
+ffi_module_name = "BoltyModelFFI"
+ffi_module_filename = "BoltyModelFFI"

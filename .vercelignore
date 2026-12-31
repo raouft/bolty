@@ -1,0 +1,12 @@
+# CLI deploys of apps/web upload the repo; send sources only.
+node_modules
+.turbo
+.relay
+*.png
+native/target
+native/apps
+apps/extension/.output
+apps/extension/.wxt
+apps/landing
+apps/*/dist
+packages/core-wasm/pkg

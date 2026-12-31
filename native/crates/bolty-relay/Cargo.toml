@@ -1,0 +1,31 @@
+[package]
+name = "bolty-relay"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow = "1"
+axum = "0.8"
+base64.workspace = true
+futures.workspace = true
+hmac = "0.12"
+jsonwebtoken = { version = "11", features = ["rust_crypto"] }
+p256 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
+rand.workspace = true
+reqwest = { workspace = true, features = ["rustls", "http2", "query"] }
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle = "2"
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "time", "signal"] }
+tracing.workspace = true
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+bolty-relay-client.workspace = true
+bytes.workspace = true
+wiremock.workspace = true

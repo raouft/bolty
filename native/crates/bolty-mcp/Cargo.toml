@@ -1,0 +1,40 @@
+[package]
+name = "bolty-mcp"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
+base64.workspace = true
+bolty-core.workspace = true
+bolty-model.workspace = true
+chrono.workspace = true
+ego-tree = "0.11"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+rand.workspace = true
+rmcp = { version = "3.17", default-features = false, features = ["server", "transport-streamable-http-server"] }
+scraper = { version = "0.29", default-features = false }
+serde.workspace = true
+serde_json.workspace = true
+subtle = "2"
+tokio = { workspace = true, features = ["net", "rt-multi-thread", "time"] }
+tokio-util.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+bolty-auth.workspace = true
+bolty-gmail.workspace = true
+reqwest.workspace = true
+tempfile = "3"
+tokio = { workspace = true, features = ["signal"] }
+url.workspace = true
+wiremock.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std", "CFData", "CFDictionary", "CFNumber", "CFString", "CFURL"] }
+objc2-core-graphics = { version = "0.3", default-features = false, features = ["std", "CGImage"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSString"] }
+objc2-image-io = { version = "0.3", default-features = false, features = ["std", "CGImageDestination", "CGImageSource", "objc2-core-graphics"] }
+objc2-pdf-kit = { version = "0.3", default-features = false, features = ["std", "PDFDocument", "objc2-core-foundation"] }

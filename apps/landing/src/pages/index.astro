@@ -1,0 +1,166 @@
+---
+import "../styles/page.css";
+import "../styles/features.css";
+
+import Features from "../components/Features.astro";
+import Icon from "../components/Icon.astro";
+import Logo from "../components/Logo.astro";
+
+const STORE = "https://chromewebstore.google.com/detail/onbajhikjmgbniggfpjncbccgkdcpmoh";
+const keys = [
+  { key: "j", cap: "J", name: "Next" },
+  { key: "k", cap: "K", name: "Previous" },
+  { key: "Enter", cap: "↵", name: "Open", wide: true },
+  { key: "e", cap: "E", name: "Archive" },
+  { key: "h", cap: "H", name: "Snooze" },
+  { key: "/", cap: "/", name: "Search", wide: true },
+  { key: "meta+k", cap: "⌘K", name: "Commands" },
+  { key: "Escape", cap: "esc", name: "Back" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolty: mail that lives at home</title>
+<meta name="description" content="A quiet, keyboard-first Gmail client that keeps your whole mailbox on your own computer.">
+<meta name="theme-color" content="#8f9dd3">
+<meta property="og:title" content="Bolty: mail that lives at home">
+<meta property="og:description" content="A quiet, keyboard-first Gmail client that keeps your whole mailbox on your own computer.">
+<meta property="og:image" content="/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preload" href="/fonts/calibre-medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/img/dawn.webp" imagesrcset="/img/dawn-s.webp 2048w, /img/dawn.webp 4096w" imagesizes="max(110vw, 198vh)" as="image">
+<link rel="preload" href="/img/dawn-hill.webp" imagesrcset="/img/dawn-hill-s.webp 2560w, /img/dawn-hill.webp 5120w" imagesizes="max(110vw, 198vh)" as="image">
+</head>
+<body>
+<a class="skip" href="#features">Skip the demo</a>
+
+<header class="nav" data-tone="dawn">
+  <a class="brand" href="#top" aria-label="Bolty, back to top"><Logo id="nav" /></a>
+  <nav aria-label="Page">
+    <a href="#try">Try it</a>
+    <a href="#features">Features</a>
+    <a href="#privacy">Privacy</a>
+  </nav>
+  <a class="btn small" href={STORE}>Add to Chrome</a>
+</header>
+
+<main id="top">
+  <section class="stage" aria-labelledby="hero-title">
+    <span id="try" class="mark"></span>
+    <div class="pin">
+      <div class="scene sky" aria-hidden="true"><img src="/img/dawn.webp" srcset="/img/dawn-s.webp 2048w, /img/dawn.webp 4096w" sizes="max(110vw, 198vh)" alt=""><div class="dusk"><img src="/img/night.webp" srcset="/img/night-s.webp 2048w, /img/night.webp 4096w" sizes="max(110vw, 198vh)" alt=""></div></div>
+
+      <div class="hero" data-tone="dawn">
+        <h1 id="hero-title">Mail that lives at home</h1>
+        <p>Bolty is a quiet, keyboard-first Gmail client. It keeps your whole mailbox on your own computer, so reading, searching and sorting never wait on a server.</p>
+        <div class="actions"><a class="btn" href={STORE}>Add to Chrome</a><a class="btn ghost" href="#try">Try it here</a></div>
+      </div>
+
+      <div class="rise">
+        <div class="win" id="demo">
+          <picture><source media="(max-width: 759px)" srcset="/img/phone-inbox-light.webp"><img src="/img/app-inbox-light.webp" width="2560" height="1600" alt="Bolty’s inbox in its light theme"></picture>
+          <picture class="after-dark"><source media="(max-width: 759px)" srcset="/img/phone-inbox-dark.webp"><img src="/img/app-inbox-dark.webp" width="2560" height="1600" alt="The same inbox in Bolty’s dark theme"></picture>
+          <button type="button" class="enter" tabindex="-1" aria-label="Use Bolty in this window"></button>
+        </div>
+      </div>
+
+      <div class="scene hill" aria-hidden="true"><div class="mist"></div><img src="/img/dawn-hill.webp" srcset="/img/dawn-hill-s.webp 2560w, /img/dawn-hill.webp 5120w" sizes="max(110vw, 198vh)" alt=""><img class="night" src="/img/night-hill.webp" srcset="/img/night-hill-s.webp 2560w, /img/night-hill.webp 5120w" sizes="max(110vw, 198vh)" alt=""></div>
+      <div class="floor" aria-hidden="true"></div>
+
+      <div class="keys" data-tone="night">
+        <p>This is Bolty itself. <span class="fine">Press a key, or click in.</span><span class="coarse">Tap a key.</span></p>
+        <ul>
+          {keys.map(({ key, cap, name, wide }) => <li class:list={{ wide }}><button type="button" data-key={key}><kbd>{cap}</kbd><span>{name}</span></button></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="here" data-tone="night" aria-labelledby="here-title">
+    <h2 id="here-title" class="say" data-words>Your mail is already here. <span>Every message sits in a database on your own disk. Open it, search it and sort it without asking anyone’s server.</span></h2>
+    <div class="offline">
+      <div class="switchbox">
+        <button type="button" role="switch" aria-checked="true" class="switch"><span class="label"><Icon name="wifi" class="i-on" /><Icon name="off" class="i-off" />Wi&#8209;Fi</span><span class="track" aria-hidden="true"><i></i></span></button>
+        <div class="status" aria-live="polite">
+          <p data-on><strong>Connected.</strong> New mail arrives as soon as Gmail has it.</p>
+          <p data-off hidden><strong>Offline, and nothing went away.</strong> Read, search, archive and write as usual. Bolty sends the changes when you’re back.</p>
+        </div>
+      </div>
+      <div class="win bleed" data-drift>
+        <img src="/img/app-inbox-dark.webp" width="2560" height="1600" loading="lazy" alt="Bolty’s inbox while connected">
+        <img class="cut" src="/img/app-offline-dark.webp" width="2560" height="1600" loading="lazy" alt="Bolty’s inbox while offline, with every message still there">
+      </div>
+    </div>
+  </section>
+
+  <div class="sunrise" aria-hidden="true"></div>
+
+  <section class="features" id="features" data-tone="mist" aria-labelledby="features-title">
+    <h2 id="features-title">Quick hands, quiet inbox</h2>
+    <Features />
+  </section>
+
+  <section class="privacy" id="privacy" data-tone="mist" aria-labelledby="privacy-title">
+    <div class="lead">
+      <h2 id="privacy-title">It’s between you and Gmail</h2>
+      <p>Bolty signs in to Google from your computer and fetches mail from Gmail directly. Your messages and your sign-in never pass through us. When something new arrives, our relay tells your computer to check. It knows your address, and never sees a message, a subject or a contact.</p>
+    </div>
+    <figure class="route">
+      <div class="node gmail"><Icon name="mail" /><b>Gmail</b></div>
+      <div class="node you"><Icon name="laptop" /><b>Your computer</b><small>Mail, search and sign-in stay here</small></div>
+      <div class="node relay"><Icon name="bell" /><b>Bolty’s relay</b></div>
+      <div class="line direct" aria-hidden="true"><i></i><i></i><i></i></div>
+      <span class="tag t-direct">Your mail</span>
+      <div class="line up" aria-hidden="true"><i></i></div>
+      <div class="line down" aria-hidden="true"><i></i></div>
+      <span class="tag t-relay">“Check now”</span>
+    </figure>
+    <div class="shield">
+      <div class="crop"><img class="on left" src="/img/app-tracker-light.webp" width="2560" height="1600" loading="lazy" decoding="async" alt="An email in Bolty with a note reading: Blocked tracking by HubSpot, Mailtrack" style="--l:275;--x:655;--y:205;--w:760"></div>
+      <div>
+        <h3>Open it without telling anyone</h3>
+        <p>Many emails carry an invisible image that reports back when you open them. Bolty leaves it out, then names who would have known.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="details" data-tone="mist" aria-labelledby="details-title">
+    <h2 id="details-title">The rest of it</h2>
+    <dl>
+      <div><dt>Runs in</dt><dd>Chrome, Arc, Brave and Edge, as an extension. There is a native Mac app too.</dd></div>
+      <div><dt>Shortcuts</dt><dd>Reading, sorting, writing and moving around all have a key. Press <kbd>?</kbd> for the list.</dd></div>
+      <div><dt>Send later</dt><dd>Write it tonight, pick a time, and it goes out then.</dd></div>
+      <div><dt>Appearance</dt><dd>Light and dark, each designed on its own.</dd></div>
+    </dl>
+  </section>
+
+  <div class="sunset" aria-hidden="true"></div>
+
+  <section class="close" data-tone="night" aria-labelledby="close-title">
+    <div class="scene">
+      <img src="/img/night.webp" srcset="/img/night-s.webp 2048w, /img/night.webp 4096w" sizes="max(110vw, 198vh)" alt="" loading="lazy"><img class="ground" src="/img/night-hill.webp" srcset="/img/night-hill-s.webp 2560w, /img/night-hill.webp 5120w" sizes="max(110vw, 198vh)" alt="" loading="lazy"><img class="unlit" src="/img/lights-off.webp" alt="" loading="lazy">
+      <button type="button" class="lamp" aria-pressed="true" aria-label="Cabin light"></button>
+    </div>
+    <div class="bye">
+      <h2 id="close-title">Inbox empty. <span>Lights off.</span></h2>
+      <a class="btn" href={STORE}>Add to Chrome</a>
+    </div>
+  </section>
+</main>
+
+<footer data-tone="night">
+  <Logo id="footer" />
+  <p><a href="https://app.boltymail.com/">Open Bolty</a><a href="https://app.boltymail.com/privacy.html">Privacy policy</a></p>
+  <p class="note">Gmail and Chrome are trademarks of Google LLC.</p>
+</footer>
+<script>
+  import "../scripts/page";
+  import "../scripts/features";
+</script>
+</body>
+</html>

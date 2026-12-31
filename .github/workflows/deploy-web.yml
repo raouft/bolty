@@ -1,0 +1,51 @@
+name: Deploy web app
+
+# Production builds fail while the store serves an extension older than the web protocol needs
+# (apps/web/scripts/check-store-version.ts). This redeploys main once the store catches up.
+on:
+  schedule:
+    - cron: '23 */2 * * *'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the live protocol with main's
+        id: live
+        run: |
+          want=$(sed -n 's/^export const WEB_PROTOCOL = \([0-9]*\);$/\1/p' packages/bridge/src/index.ts)
+          live=$(curl -fsS "https://app.boltymail.com/version.json?t=$(date +%s)" | jq -r '.protocol // 0' 2>/dev/null || true)
+          live=${live:-0}
+          echo "Live protocol $live, main $want"
+          [ "$live" -lt "$want" ] && echo "behind=true" >> "$GITHUB_OUTPUT" || true
+      - uses: oven-sh/setup-bun@v2
+        if: steps.live.outputs.behind
+        with:
+          bun-version: 1.3.5
+      - name: Redeploy production once the store serves the extension it needs
+        id: deploy
+        if: steps.live.outputs.behind
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          if ! (cd apps/web && bun scripts/check-store-version.ts); then
+            echo "Still waiting for the store."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK"
+          echo "triggered=true" >> "$GITHUB_OUTPUT"
+      # Fails the run (and emails) when Vercel's build fails, instead of leaving every user on the old page.
+      - name: Wait for production to serve main's protocol
+        if: steps.deploy.outputs.triggered
+        run: |
+          want=$(sed -n 's/^export const WEB_PROTOCOL = \([0-9]*\);$/\1/p' packages/bridge/src/index.ts)
+          for _ in $(seq 40); do
+            live=$(curl -fsS "https://app.boltymail.com/version.json?t=$(date +%s)" | jq -r '.protocol // 0' 2>/dev/null || true)
+            [ "${live:-0}" -ge "$want" ] && { echo "Production serves protocol $live."; exit 0; }
+            sleep 30
+          done
+          echo "::error::Production still serves protocol ${live:-0} 20 minutes after the deploy hook; check the Vercel build."
+          exit 1

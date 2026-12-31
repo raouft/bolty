@@ -1,0 +1,29 @@
+[package]
+name = "bolty-ffi"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+name = "bolty_ffi"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+bindgen = ["uniffi/cli"]
+
+[dependencies]
+bolty-core.workspace = true
+bolty-mcp = { path = "../bolty-mcp" }
+bolty-auth.workspace = true
+bolty-model = { workspace = true, features = ["ffi"] }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing.workspace = true
+url.workspace = true
+uniffi.workspace = true
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "fmt"] }

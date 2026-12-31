@@ -1,0 +1,115 @@
+// Bolty's icon names mapped to Hugeicons. `bun run icons` regenerates the macOS asset catalog from this file.
+import {
+  AlarmClockIcon,
+  Alert02Icon,
+  Archive03Icon,
+  ArrowUpBigIcon,
+  ArrowRight01Icon,
+  ArrowRight02Icon,
+  ArrowRightToLineIcon,
+  Attachment01Icon,
+  Add01Icon,
+  Cancel01Icon,
+  Clock01Icon,
+  CommandIcon,
+  CornerDownLeftIcon,
+  Delete02Icon,
+  Download04Icon,
+  File01Icon,
+  FlashIcon,
+  InboxIcon,
+  LeftToRightListBulletIcon,
+  LeftToRightListNumberIcon,
+  Link02Icon,
+  LinkSquare02Icon,
+  Layers01Icon,
+  LabelIcon,
+  Logout01Icon,
+  Mail01Icon,
+  MailOpen01Icon,
+  OptionIcon,
+  PencilEdit02Icon,
+  RefreshIcon,
+  ReplyIcon,
+  Search01Icon,
+  SentIcon,
+  Settings01Icon,
+  SpamIcon,
+  StarIcon,
+  TextBoldIcon,
+  TextClearIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+  TextUnderlineIcon,
+  Tick02Icon,
+  Shield01Icon,
+  UnfoldMoreIcon,
+  ViewIcon,
+} from '@hugeicons/core-free-icons';
+
+// The free set has no solid star; a filled outline marks a starred thread.
+const StarFilledIcon = StarIcon.map(([tag, attributes]) => [tag, { ...attributes, fill: 'currentColor' }] as const);
+
+// Hugeicons' forward glyphs are media arrows; mirror the reply arrow instead.
+const ForwardIcon = ReplyIcon.map(([tag, attributes]) => [tag, { ...attributes, transform: 'matrix(-1 0 0 1 24 0)' }] as const);
+
+export const icons = {
+  alarm: AlarmClockIcon,
+  allaccounts: Layers01Icon,
+  archive: Archive03Icon,
+  arrowright: ArrowRight02Icon,
+  bold: TextBoldIcon,
+  bolt: FlashIcon,
+  bulleted: LeftToRightListBulletIcon,
+  check: Tick02Icon,
+  clearformat: TextClearIcon,
+  chevron: ArrowRight01Icon,
+  clock: Clock01Icon,
+  close: Cancel01Icon,
+  command: CommandIcon,
+  compose: PencilEdit02Icon,
+  download: Download04Icon,
+  draft: File01Icon,
+  external: LinkSquare02Icon,
+  enter: CornerDownLeftIcon,
+  forward: ForwardIcon,
+  inbox: InboxIcon,
+  italic: TextItalicIcon,
+  label: LabelIcon,
+  link: Link02Icon,
+  logout: Logout01Icon,
+  mailread: MailOpen01Icon,
+  mailunread: Mail01Icon,
+  numbered: LeftToRightListNumberIcon,
+  option: OptionIcon,
+  paperclip: Attachment01Icon,
+  plus: Add01Icon,
+  refresh: RefreshIcon,
+  reply: ReplyIcon,
+  search: Search01Icon,
+  send: SentIcon,
+  settings: Settings01Icon,
+  shield: Shield01Icon,
+  shift: ArrowUpBigIcon,
+  spam: SpamIcon,
+  star: StarIcon,
+  starfilled: StarFilledIcon,
+  strike: TextStrikethroughIcon,
+  tab: ArrowRightToLineIcon,
+  trash: Delete02Icon,
+  underline: TextUnderlineIcon,
+  updown: UnfoldMoreIcon,
+  view: ViewIcon,
+  warn: Alert02Icon,
+};
+
+export type IconName = keyof typeof icons;
+
+/** Hugeicons store React-style attribute names; SVG wants them kebab-cased. */
+export function svgAttributes(attributes: Record<string, string | number>): Record<string, string | number> {
+  return Object.fromEntries(
+    Object.entries(attributes)
+      .filter(([key]) => key !== 'key')
+      .map(([key, value]) => [key.replace(/[A-Z]/g, (char) => `-${char.toLowerCase()}`), value]),
+  );
+}

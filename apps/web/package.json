@@ -1,0 +1,29 @@
+{
+  "name": "@bolty/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings"
+  },
+  "dependencies": {
+    "@bolty/bridge": "workspace:*",
+    "@bolty/core-wasm": "workspace:*",
+    "@bolty/ui": "workspace:*",
+    "svelte": "^5.53.11"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tsconfig/svelte": "^5.0.8",
+    "@types/chrome": "^0.1.37",
+    "svelte-check": "^4.4.5",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.3"
+  }
+}

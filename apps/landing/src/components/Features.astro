@@ -1,0 +1,84 @@
+---
+import Logo from "./Logo.astro";
+---
+
+<div class="grid">
+  <article class="card cmd">
+    <div class="art">
+      <div class="frame"><div class="sheet">
+        <input type="text" aria-label="Try a command" placeholder="Type a command" spellcheck="false" autocomplete="off">
+        <ul></ul>
+      </div></div>
+    </div>
+    <h3>Everything is a keystroke away</h3>
+    <p>Type a command, a person or an old thread. The common ones have a key.</p>
+  </article>
+
+  <article class="card tab">
+    <div class="art">
+      <p class="line"><span class="said"></span><span class="ghost"></span> <button type="button" aria-label="Accept the suggestion">tab</button></p>
+    </div>
+    <h3>It finishes your sentences</h3>
+    <p>Learned from mail you’ve sent, on your own computer.</p>
+  </article>
+
+  <article class="card snooze">
+    <button type="button" class="art" aria-label="Pick another time">
+      <svg viewBox="0 0 240 124" aria-hidden="true"><clipPath id="day"><path d="M0 0H240V110H0z"/></clipPath><path d="M20 110A100 100 0 0 1 220 110"/><path d="M0 110H240"/><g clip-path="url(#day)"><circle class="sun" cx="20" cy="110" r="8"/></g></svg>
+      <span class="when" role="status"><b>1:24 PM</b><span>Later today</span></span>
+    </button>
+    <h3>Put it off</h3>
+    <p>It leaves now and comes back when you said.</p>
+  </article>
+
+  <article class="card undo">
+    <div class="art">
+      <div class="pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="run" cx="12" cy="12" r="9" pathLength="1"/></svg><span role="status">Email sent</span><button type="button">Undo</button></div>
+    </div>
+    <h3>Take it back</h3>
+    <p>You get 5 to 30 seconds to change your mind.</p>
+  </article>
+
+  <article class="card follow">
+    <div class="art" aria-hidden="true">
+      <div class="span"><i></i><b class="from">Sent<span>Monday</span></b><b class="reply">Reply</b><b class="to"><em>Reminder</em><span>Thursday</span></b></div>
+    </div>
+    <h3>Follow up, or not</h3>
+    <p>If they answer first, the reminder cancels itself.</p>
+  </article>
+
+  <article class="card accounts">
+    <div class="art" role="group" aria-label="Show accounts">
+      <button type="button" aria-pressed="false">Work<span>3</span></button>
+      <button type="button" aria-pressed="false">Home<span>1</span></button>
+      <button type="button" aria-pressed="false">Studio<span>2</span></button>
+    </div>
+    <h3>All accounts, one inbox</h3>
+    <p>Or one at a time, when work is over.</p>
+  </article>
+
+  <article class="card find">
+    <div class="art">
+      <div class="ops" role="group" aria-label="Search for">
+        <button type="button" data-find="t" aria-pressed="false">from:tomas</button>
+        <button type="button" data-find="a" aria-pressed="false">has:attachment</button>
+        <button type="button" data-find="m" aria-pressed="false">label:money</button>
+      </div>
+      <ul class="rows" aria-hidden="true"><li data-has="" style="--n:17%;--l:46%"></li><li data-has="ta" style="--n:13%;--l:62%"></li><li data-has="m" style="--n:19%;--l:38%"></li><li data-has="" style="--n:12%;--l:54%"></li><li data-has="tam" style="--n:13%;--l:44%"></li><li data-has="a" style="--n:21%;--l:58%"></li><li data-has="t" style="--n:13%;--l:34%"></li></ul>
+    </div>
+    <h3>Find it by what you remember</h3>
+    <p>Who sent it, when, what was attached.</p>
+  </article>
+
+  <article class="card agent">
+    <div class="art">
+      <div class="map">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M8 50H40M40 50C62 50 58 12.5 90 12.5M40 50C62 50 58 37.5 90 37.5M40 50C62 50 58 62.5 90 62.5"/><path class="shut" d="M40 50C62 50 58 87.5 90 87.5"/></svg>
+        <span class="who">Agent</span><span class="hub"><Logo id="hub" glyph /></span>
+        <span>Search</span><span>Sort</span><span>Draft</span><button type="button" role="switch" aria-checked="false" aria-label="Allow sending">Send</button>
+      </div>
+    </div>
+    <h3>Let an agent do the filing</h3>
+    <p>Connect the one you already use to Bolty on the Mac. Sending is a separate switch.</p>
+  </article>
+</div>
