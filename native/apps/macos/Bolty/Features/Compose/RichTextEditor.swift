@@ -48,6 +48,7 @@ struct RichTextEditor: NSViewRepresentable {
         view.isRichText = true
         view.allowsUndo = true
         view.importsGraphics = false
+        view.writingToolsBehavior = .none
         view.usesFontPanel = true
         view.usesRuler = false
         view.isAutomaticLinkDetectionEnabled = true
@@ -465,6 +466,7 @@ struct PlainTextField: NSViewRepresentable {
         view.isRichText = false
         view.allowsUndo = true
         view.importsGraphics = false
+        view.writingToolsBehavior = .none
         view.isAutomaticQuoteSubstitutionEnabled = false
         view.isAutomaticSpellingCorrectionEnabled = false
         view.isContinuousSpellCheckingEnabled = spellChecks

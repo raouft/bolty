@@ -375,6 +375,7 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
         self.attachments = attachments
         self.loadAttachment = loadAttachment
         let config = WKWebViewConfiguration()
+        config.writingToolsBehavior = .none
         config.defaultWebpagePreferences.allowsContentJavaScript = false
         config.setURLSchemeHandler(AssetSchemeHandler.shared, forURLScheme: "bolty-asset")
         config.websiteDataStore = .nonPersistent()

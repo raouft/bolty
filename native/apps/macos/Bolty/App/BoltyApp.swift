@@ -20,6 +20,7 @@ struct BoltyApp: App {
             Shell()
                 .environment(model)
                 .frame(minWidth: 900, minHeight: 560)
+                .writingToolsBehavior(.disabled)
         }
         .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1280, height: 820)
