@@ -6,6 +6,8 @@ This repository is a Bun + Turborepo monorepo for Bolty, a local-first Gmail cli
 
 If `AGENTS.local.md` exists, read it too: it holds the maintainer's own instructions and is not committed.
 
+@AGENTS.local.md
+
 Use `bun`, not `npm`, `pnpm`, or `yarn`.
 
 Prefer small, targeted changes over broad refactors. Follow existing patterns before introducing new ones.
