@@ -1,7 +1,7 @@
 <!-- Fixed bottom bar for sync errors/warnings/info — replaces the old navbar pill messaging -->
 <script lang="ts">
 	import { getUiPlatform } from "../platform";
-	import { getWorkspaceContext } from "../workspace";
+	import { connectAccount, getWorkspaceContext } from "../workspace";
 
 	import Icon from "./Icon.svelte";
 
@@ -10,6 +10,8 @@
 	const notice = $derived(ws.bottomSyncNotice);
 
 	const actionClass = "-my-1 rounded-full border border-line-2 px-2.5 py-0.5 font-medium text-ink hover:bg-bg-2";
+	const errorActionClass =
+		"-my-1 shrink-0 rounded-full border border-current/40 px-2.5 py-0.5 font-medium hover:bg-current/10 disabled:opacity-50";
 
 	const toneStyles = {
 		info: "border-line bg-panel text-ink-2",
@@ -36,6 +38,22 @@
 			<span class="min-w-0 flex-1">{notice.message}</span>
 			{#if "update" in notice}
 				<button type="button" class={actionClass} onclick={() => getUiPlatform().applyUpdate()}>Restart</button>
+			{/if}
+			{#if "signIn" in notice && notice.signIn}
+				{@const email = notice.signIn}
+				<button type="button" class={errorActionClass} disabled={ws.accountConnectInFlight} onclick={() => void connectAccount(ws, email)}>
+					Sign in
+				</button>
+			{/if}
+			{#if "dismiss" in notice}
+				<button
+					type="button"
+					class="-my-1 -mr-1.5 grid size-6 shrink-0 place-items-center rounded-[6px] hover:bg-current/10"
+					aria-label="Dismiss"
+					onclick={notice.dismiss}
+				>
+					<Icon name="close" size={13} />
+				</button>
 			{/if}
 		</div>
 {/if}

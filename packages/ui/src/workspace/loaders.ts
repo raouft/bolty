@@ -82,6 +82,7 @@ export async function loadMailboxes(ws: WorkspaceState) {
 
 export async function loadSyncStatus(ws: WorkspaceState) {
   ws.syncStates = await core.syncStates();
+  ws.forgetSolvedProblems();
 }
 
 export async function loadThreads(ws: WorkspaceState, options: { append?: boolean; resetVisual?: boolean } = {}) {
@@ -353,6 +354,7 @@ export function handleCoreEvent(ws: WorkspaceState, event: CoreEvent) {
       return;
     case 'SyncStateChanged':
       ws.syncStates = [...ws.syncStates.filter((state) => state.account_id !== event.state.account_id), event.state];
+      ws.forgetSolvedProblems();
       if (event.state.status === 'idle') clearSyncError(ws);
       return;
     case 'SendFailed':

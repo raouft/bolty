@@ -58,6 +58,8 @@ final class AppModel {
     }
     private(set) var mailboxes: [Mailbox] = []
     private(set) var syncStates: [String: SyncState] = [:]
+    /// Problems the user closed; each may show again once it has cleared.
+    private var dismissedProblems: Set<String> = []
     private(set) var drafts: [Draft] = []
     /// New mail being written, shown at the top of the inbox.
     /// `accountId:labelId` → user label name, for the row chip.
@@ -232,10 +234,45 @@ final class AppModel {
         if offline {
             return (.info, "You’re offline. Changes will sync when you’re back online.")
         }
-        if let error = syncStates.values.compactMap(\.lastError).first {
-            return (.error, Self.userFacing(error))
-        }
         return nil
+    }
+
+    /// What is wrong with one account; `id` stays the same for as long as the problem does.
+    struct AccountProblem: Equatable, Identifiable {
+        let id: String
+        let message: String
+        /// Set when the account has to sign in again.
+        var signIn: String?
+    }
+
+    /// Accounts that aren't syncing, in the user's order (sync-status.ts).
+    /// With every account signed out, the sign-in screen says so instead.
+    private var accountProblems: [AccountProblem] {
+        guard hasAccounts else { return [] }
+        return accounts.compactMap { account in
+            // The core stops syncing a signed-out account, so any error still held for it is old.
+            if account.needsSignIn {
+                return AccountProblem(
+                    id: "\(account.id):sign-in",
+                    message: "\(account.email) is signed out and isn’t syncing.",
+                    signIn: account.email
+                )
+            }
+            guard let error = syncStates[account.id]?.lastError else { return nil }
+            let message = Self.userFacing(error)
+            return AccountProblem(id: "\(account.id):\(error)", message: accounts.count > 1 ? "\(account.email): \(message)" : message)
+        }
+    }
+
+    /// The first problem the user hasn't closed.
+    var accountProblem: AccountProblem? {
+        offline ? nil : accountProblems.first { !dismissedProblems.contains($0.id) }
+    }
+
+    func dismissProblem(_ problem: AccountProblem) { dismissedProblems.insert(problem.id) }
+
+    private func forgetSolvedProblems() {
+        dismissedProblems.formIntersection(accountProblems.map(\.id))
     }
 
     // MARK: Lifecycle
@@ -326,6 +363,7 @@ final class AppModel {
             focus?.refreshIfShowing(accountId: accountId, threadIds: threadIds)
         case .syncStateChanged(let state):
             syncStates[state.accountId] = state
+            forgetSolvedProblems()
         case .draftsChanged:
             Task { await reloadDrafts() }
             // Drafts of new mail are rows in the inbox.
@@ -435,7 +473,8 @@ final class AppModel {
             }
         }
         if !hasAccounts && surface == .settings { surface = .list }
-        for state in core.syncStates() { syncStates[state.accountId] = state }
+        syncStates = Dictionary(core.syncStates().map { ($0.accountId, $0) }) { $1 }
+        forgetSolvedProblems()
         let unread = accounts.reduce(0) { $0 + Int($1.unreadCount) }
         NSApp.dockTile.badgeLabel = unread > 0 ? "\(unread)" : nil
     }
@@ -1160,6 +1199,9 @@ final class AppModel {
             return
         } catch {
             connectError = error.localizedDescription
+            if hasAccounts {
+                showToast(Toast(message: "Couldn’t sign in: \(Self.userFacing(error.localizedDescription))"), duration: .seconds(5))
+            }
         }
     }
 

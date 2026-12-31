@@ -138,12 +138,19 @@ struct Shell: View {
             }
             if let notice = app.syncNotice {
                 SyncNoticeBar(tone: notice.tone, message: notice.message)
+            } else if let problem = app.accountProblem {
+                SyncNoticeBar(
+                    tone: .error,
+                    message: problem.message,
+                    signIn: problem.signIn.map { email in { Task { await app.connectAccount(loginHint: email) } } },
+                    dismiss: { app.dismissProblem(problem) }
+                )
             }
         }
         .padding(.bottom, 20)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity)
-        .allowsHitTesting(app.toast != nil || app.undoSend != nil || app.list.selecting || app.syncNotice != nil)
+        .allowsHitTesting(app.toast != nil || app.undoSend != nil || app.list.selecting || app.syncNotice != nil || app.accountProblem != nil)
 
         // Pinned on top: a view on its way out otherwise drops behind the list, and its exit never shows.
         if app.paletteOpen {

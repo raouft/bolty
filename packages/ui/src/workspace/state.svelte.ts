@@ -20,7 +20,7 @@ import type { MenuId } from './menus';
 import { composeAccountId, defaultAccountId, effectiveAccountFilter } from './rail';
 import { SelectionState } from './selection.svelte';
 import { SettingsSync } from './settings-sync';
-import { combineSyncStates } from './sync-status';
+import { accountProblems, combineSyncStates } from './sync-status';
 import { viewSpec } from '../ui-spec';
 
 import { groupThreadsByDay, type ViewId } from './views';
@@ -168,7 +168,11 @@ export class WorkspaceState {
   threadGroups = $derived(groupThreadsByDay(this.threads));
   orderedThreads = $derived(this.threadGroups.flatMap((group) => group.threads));
   showPrimaryDetail = $derived(Boolean(this.composer || this.threadDetail));
-  syncSummary = $derived(combineSyncStates(this.syncStates, this.accounts));
+  syncSummary = $derived(combineSyncStates(this.syncStates));
+  /** With every account signed out, the sign-in screen says so instead. */
+  accountProblems = $derived(this.isAuthenticated ? accountProblems(this.syncStates, this.accounts) : []);
+  /** Problems the user closed; each may show again once it has cleared (forgetSolvedProblems). */
+  dismissedProblems = $state<string[]>([]);
   bootstrapProgress = $derived(this.syncSummary?.bootstrap ?? null);
 
   bottomSyncNotice = $derived.by(() => {
@@ -180,16 +184,27 @@ export class WorkspaceState {
       return { tone: 'info' as const, message: 'You’re offline. Changes will sync when you’re back online.' };
     }
 
-    if (this.syncSummary?.status === 'error' && this.syncSummary.lastError) {
-      return { tone: 'error' as const, message: sanitizeUserFacingErrorMessage(this.syncSummary.lastError) };
+    if (this.bannerTone !== 'info') {
+      return {
+        tone: this.bannerTone,
+        message: sanitizeUserFacingErrorMessage(this.syncMessage),
+        dismiss: () => {
+          this.bannerTone = 'info';
+          this.syncMessage = '';
+        },
+      };
     }
 
-    if (this.bannerTone === 'error') {
-      return { tone: 'error' as const, message: sanitizeUserFacingErrorMessage(this.syncMessage) };
-    }
-
-    if (this.bannerTone === 'warning') {
-      return { tone: 'warning' as const, message: sanitizeUserFacingErrorMessage(this.syncMessage) };
+    const problem = this.accountProblems.find(({ id }) => !this.dismissedProblems.includes(id));
+    if (problem) {
+      return {
+        tone: 'error' as const,
+        message: problem.message,
+        signIn: problem.signIn,
+        dismiss: () => {
+          this.dismissedProblems = [...this.dismissedProblems, problem.id];
+        },
+      };
     }
 
     return null;
@@ -222,6 +237,10 @@ export class WorkspaceState {
       this.rowsAnimating = false;
       this.timers.rowsAnimate = null;
     }, 250);
+  }
+
+  forgetSolvedProblems() {
+    this.dismissedProblems = this.dismissedProblems.filter((id) => this.accountProblems.some((problem) => problem.id === id));
   }
 
   /** Undo restores rows through the store-change reload, which lands shortly after. */

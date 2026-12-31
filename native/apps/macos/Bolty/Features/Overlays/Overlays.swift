@@ -132,14 +132,44 @@ struct UndoSendPill: View {
 struct SyncNoticeBar: View {
     enum Tone { case info, error }
 
+    @Environment(AppModel.self) private var app
     @Environment(\.palette) private var p
     let tone: Tone
     let message: String
+    var signIn: (() -> Void)?
+    var dismiss: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 10) {
             Icon(tone == .info ? "clock" : "warn", size: 14)
             Text(message).frame(maxWidth: .infinity, alignment: .leading)
+            if let signIn {
+                Button(action: signIn) {
+                    Text("Sign in")
+                        .font(BoltyFont.sans(12.5, .medium))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 2)
+                        .overlay(Capsule().strokeBorder(colors.fg.opacity(0.4)))
+                        .contentShape(.capsule)
+                        .hoverBackground(colors.fg.opacity(0.1), radius: 99)
+                }
+                .buttonStyle(.clickable)
+                .disabled(app.isConnecting)
+                .opacity(app.isConnecting ? 0.5 : 1)
+                .padding(.vertical, -4)
+            }
+            if let dismiss {
+                Button(action: dismiss) {
+                    Icon("close", size: 13)
+                        .frame(width: 24, height: 24)
+                        .contentShape(.rect)
+                        .hoverBackground(colors.fg.opacity(0.1), radius: 6)
+                }
+                .buttonStyle(.clickable)
+                .accessibilityLabel("Dismiss")
+                .padding(.vertical, -4)
+                .padding(.trailing, -6)
+            }
         }
         .font(BoltyFont.sans(12.5))
         .foregroundStyle(colors.fg)
