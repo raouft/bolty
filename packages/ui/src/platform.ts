@@ -30,6 +30,11 @@ export interface UiPlatform {
    * can't leave this to the browser. Without it, links open the browser's own way.
    */
   openBackgroundTab?(url: string): void;
+  /**
+   * Adds a Gmail account, or signs `email` back in, on a Google tab of its own. The toolbar popup closes
+   * when that tab opens, so the host sees the sign-in through and reports a failure itself.
+   */
+  signIn?(email?: string): Promise<void>;
   /** URL prefix (trailing slash) serving the bundled Calibre fonts to email frames. */
   fontBaseUrl: string;
   /** Dev builds record UI performance metrics. */

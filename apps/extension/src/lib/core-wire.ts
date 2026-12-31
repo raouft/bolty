@@ -18,4 +18,5 @@ export interface CoreCall {
 
 export type BackgroundRequest =
   | { target: typeof BACKGROUND_TARGET; type: 'ensure-engine'; restart?: boolean }
-  | { target: typeof BACKGROUND_TARGET; type: 'authorize'; url: string; interactive: boolean };
+  | { target: typeof BACKGROUND_TARGET; type: 'authorize'; url: string; interactive: boolean }
+  | { target: typeof BACKGROUND_TARGET; type: 'sign-in'; email?: string };

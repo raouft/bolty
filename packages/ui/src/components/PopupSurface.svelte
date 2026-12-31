@@ -527,6 +527,11 @@
 		event.preventDefault();
 	}
 
+	async function signIn(email?: string) {
+		await getUiPlatform().signIn?.(email);
+		window.close();
+	}
+
 	async function open(options?: AppTabOptions) {
 		await getUiPlatform().openAppTab(options);
 		window.close();
@@ -608,6 +613,9 @@
 					>
 						<span class={["grid place-items-center", refreshing && "refresh-spin"]}><Icon name="refresh" size={18} /></span>
 					</button>
+					<button type="button" class={headerActionClass} use:tooltip={"Connect another account"} aria-label="Connect another account" onclick={() => void signIn()}>
+						<Icon name="plus" size={18} />
+					</button>
 				{/if}
 				<button type="button" class={headerActionClass} use:tooltip={"New message"} aria-label="New message" onclick={() => void open({ start: "compose" })}>
 					<Icon name="compose" size={18} />
@@ -680,7 +688,7 @@
 								>
 									Remove
 								</button>
-								<button type="button" class="shrink-0 text-warn hover:underline" onclick={() => void open({ auth: true })}>
+								<button type="button" class="shrink-0 text-warn hover:underline" onclick={() => void signIn(group.account.email)}>
 									Sign in again
 								</button>
 							{:else}

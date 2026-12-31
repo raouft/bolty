@@ -174,7 +174,18 @@ async function authorize(url: string, interactive: boolean) {
 }
 
 function handleRequest(request: BackgroundRequest): Promise<unknown> {
-  return request.type === 'authorize' ? authorize(request.url, request.interactive) : ensureOffscreenDocument(request.restart);
+  switch (request.type) {
+    case 'authorize':
+      return authorize(request.url, request.interactive);
+    case 'sign-in':
+      // Answered at once: the popup that asked closes as soon as Google's tab opens.
+      void callEngine('connectAccount', request.email).catch((error: Error) => {
+        if (error.name !== 'Cancelled') notify('Gmail not connected', error.message);
+      });
+      return Promise.resolve();
+    case 'ensure-engine':
+      return ensureOffscreenDocument(request.restart);
+  }
 }
 
 const callEngine = (method: string, ...args: unknown[]) => callEngineShared(method, args, ensureOffscreenDocument);

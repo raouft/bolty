@@ -28,6 +28,8 @@ export const chromeUiPlatform: UiPlatform = {
 
   openBackgroundTab: (url) => void chrome.tabs.create({ url, active: false }),
 
+  signIn: (email) => chrome.runtime.sendMessage({ target: BACKGROUND_TARGET, type: 'sign-in', email }),
+
   async restartEngine() {
     if (!orphaned()) await ensureEngine(true).catch(() => undefined);
     location.reload();
