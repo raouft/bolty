@@ -150,6 +150,9 @@ export class WorkspaceState {
   searchOpen = $state(false);
   // Bumped to put the cursor in the search input.
   searchFocus = $state(0);
+  /** The open thread's find bar, and a bump to put the cursor in it. */
+  findOpen = $state(false);
+  findFocus = $state(0);
 
   activeMailboxId = $derived(viewSpec(this.activeViewId).mailbox);
   signedOutAccounts = $derived(this.accounts.filter((account) => account.needs_sign_in));

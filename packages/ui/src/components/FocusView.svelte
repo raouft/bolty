@@ -19,6 +19,7 @@
 		hasTextSelection,
 		isSending,
 		MessageFolds,
+		ThreadFind,
 	} from "../workspace";
 	import type { Command } from "../core";
 	import type { IconName } from "../icons";
@@ -26,6 +27,7 @@
 	import AttachmentPreview from "./AttachmentPreview.svelte";
 	import ComposerCard from "./ComposerCard.svelte";
 	import EmailBodyFrame from "./email-body-frame.svelte";
+	import FindBar from "./FindBar.svelte";
 	import Icon from "./Icon.svelte";
 	import KeyCap from "./KeyCap.svelte";
 	import PageBackButton from "./PageBackButton.svelte";
@@ -71,6 +73,12 @@
 	const folds = $derived(reading.folds);
 	const newestId = $derived(reading.newestId);
 
+	const find = new ThreadFind(ws, () => detail, reading);
+	$effect(() => {
+		void threadKey;
+		return () => (ws.findOpen = false);
+	});
+
 	// The card takes the email's page colour, so the header never sits on a different shade.
 	const canvases = new SvelteMap<string, "light" | "dark">();
 
@@ -107,15 +115,35 @@
 		if (sendingId && scrollElement && mainElement) return holdNewest(scrollElement, mainElement);
 	});
 
-	/** Keeps the newest message in view while bodies size, until the reader scrolls. */
+	/** Keeps the newest message in view while bodies size. */
 	function holdNewest(scroller: HTMLElement, main: HTMLElement) {
-		const pin = () => {
+		return hold(scroller, main, () => {
 			const newest = main.querySelector<HTMLElement>("[data-newest]");
 			if (!newest) return;
 			const gap = parseFloat(getComputedStyle(subjectElement ?? main).marginBottom) || 0;
 			scroller.scrollTop +=
 				newest.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (subjectElement?.offsetHeight ?? 0) - gap;
-		};
+		});
+	}
+
+	// The current match, in the middle of the page unless it already shows.
+	const match = $derived(find.current && `${find.current.id} ${find.current.index} ${find.query}`);
+	$effect(() => {
+		if (!match || !scrollElement || !mainElement) return;
+		const scroller = scrollElement;
+		const { id, index } = untrack(() => find.current!);
+		return hold(scroller, mainElement, () => {
+			const rect = find.results.get(id)?.rect(index);
+			if (!rect) return;
+			const page = scroller.getBoundingClientRect();
+			const top = page.top + (subjectElement?.offsetHeight ?? 0) + 48;
+			const bottom = page.bottom - 72;
+			if (rect.top < top || rect.bottom > bottom) scroller.scrollTop += (rect.top + rect.bottom - top - bottom) / 2;
+		});
+	});
+
+	/** Runs `pin` as the page changes size, until the reader scrolls or types. */
+	function hold(scroller: HTMLElement, main: HTMLElement, pin: () => void) {
 		const observer = new ResizeObserver(pin);
 		observer.observe(main);
 		const timer = setTimeout(release, 2000);
@@ -177,6 +205,8 @@
 				{/each}
 			{/each}
 		</div>
+
+		{#if ws.findOpen}<FindBar {find} />{/if}
 
 		<div
 			bind:this={scrollElement}
@@ -362,6 +392,8 @@
 								blockTrackers={ws.settings.block_trackers}
 								ontrackers={(names) => trackers.set(message.id, names)}
 								onmailto={(url) => void composeMailto(ws, url)}
+								find={find.request(message.id)}
+								onfind={(matches) => (matches ? find.results.set(message.id, matches) : find.results.delete(message.id))}
 							/>
 
 							{#if files.length > 0}

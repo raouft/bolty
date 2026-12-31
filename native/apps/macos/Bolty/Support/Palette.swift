@@ -3,7 +3,7 @@ import SwiftUI
 
 struct Palette: Equatable {
     let dark: Bool
-    let bg, bg2, bg3, panel, line, line2, ink, ink2, ink3, ink4, accent, accentSoft, accent2, warn, caution, star, mailInk, mailLink: Color
+    let bg, bg2, bg3, panel, line, line2, ink, ink2, ink3, ink4, accent, accentSoft, accent2, warn, caution, star, find, findCurrent, mailInk, mailLink: Color
 
     static let light = Palette(
         dark: false,
@@ -23,6 +23,8 @@ struct Palette: Equatable {
         warn: Color(hex: 0xD74745),
         caution: Color(hex: 0xF3B01D),
         star: Color(hex: 0xCD9C1F),
+        find: Color(hex: 0xFEE484),
+        findCurrent: Color(hex: 0xFFA538),
         mailInk: Color(hex: 0x111111),
         mailLink: Color(hex: 0x1A66D2)
     )
@@ -45,6 +47,8 @@ struct Palette: Equatable {
         warn: Color(hex: 0xE2726B),
         caution: Color(hex: 0xF7C243),
         star: Color(hex: 0xD7AA42),
+        find: Color(hex: 0x644C10),
+        findCurrent: Color(hex: 0xB46200),
         mailInk: Color(hex: 0xFAFAFA),
         mailLink: Color(hex: 0x8AB4F8)
     )

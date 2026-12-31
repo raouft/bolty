@@ -15,4 +15,5 @@ export * from './sync-status';
 export * from './empty-state';
 export * from './rail';
 export * from './message-folds.svelte';
+export * from './thread-find.svelte';
 export * from './attachment-preview';

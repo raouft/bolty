@@ -80,7 +80,10 @@ final class AppModel {
     /// The open email, the new message and Settings put their own title where the top bar would be.
     var showsTopBar: Bool { showsRail }
     let list = ListModel()
-    private(set) var focus: FocusModel?
+    private(set) var focus: FocusModel? {
+        // Its emails stay cached, so they mustn't keep their marks.
+        didSet { if oldValue !== focus { oldValue?.find.close() } }
+    }
     @ObservationIgnored private(set) var reader: ReaderCache?
     /// Whatever replaces or clears the open draft, it's kept if written in and dropped if not.
     private(set) var composer: ComposerModel? {
@@ -154,7 +157,7 @@ final class AppModel {
     }
 
     @ObservationIgnored var pendingField: PendingField?
-    private func awaitField() { pendingField = PendingField() }
+    func awaitField() { pendingField = PendingField() }
 
     /// A closed overlay's field editor would otherwise keep swallowing shortcuts.
     static func resignTextFocus() {

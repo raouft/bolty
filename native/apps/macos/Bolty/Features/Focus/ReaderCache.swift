@@ -150,16 +150,25 @@ final class ReaderCache {
     private func renderBodies(_ messages: [Message], into bodies: [String: EmailBody], key: ThreadKey) async {
         let options = options
         let inputs = messages.filter { bodies[$0.id].map { $0.renderedWith != options } ?? false }
-            .map { ($0.id, $0.bodyHtml, $0.bodyText, $0.hasHtml) }
         guard !inputs.isEmpty else { return }
-        let documents = await Task.detached(priority: .userInitiated) {
+        let documents = await Self.render(inputs, options)
+        // The settings changed meanwhile; only the newest rendering may show.
+        guard options == self.options else { return await renderBodies(messages, into: bodies, key: key) }
+        for (id, rendered) in documents { bodies[id]?.show(rendered, options: options) }
+    }
+
+    /// Every message as it would show, by id.
+    func documents(_ messages: [Message]) async -> [String: String] {
+        Dictionary(await Self.render(messages, options).map { ($0, $1.document) }) { first, _ in first }
+    }
+
+    private static func render(_ messages: [Message], _ options: RenderOptions) async -> [(String, RenderedEmail)] {
+        let inputs = messages.map { ($0.id, $0.bodyHtml, $0.bodyText, $0.hasHtml) }
+        return await Task.detached(priority: .userInitiated) {
             inputs.map { id, html, text, hasHtml in
                 (id, renderEmail(html: html, text: text, hasHtml: hasHtml, options: options))
             }
         }.value
-        // The settings changed meanwhile; only the newest rendering may show.
-        guard options == self.options else { return await renderBodies(messages, into: bodies, key: key) }
-        for (id, rendered) in documents { bodies[id]?.show(rendered, options: options) }
     }
 
     private func touch(_ key: ThreadKey) {
@@ -202,12 +211,14 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
 
     /// The system text selection colour; WebKit's `Highlight` keyword is a fixed slate.
     private static func selectionColour(dark: Bool) -> String {
-        var hex = ""
-        NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
-            let c = NSColor.selectedTextBackgroundColor.usingColorSpace(.sRGB) ?? .selectedTextBackgroundColor
-            hex = String(format: "#%02x%02x%02x", Int(c.redComponent * 255), Int(c.greenComponent * 255), Int(c.blueComponent * 255))
-        }
-        return hex
+        var colour = ""
+        NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance { colour = hex(.selectedTextBackgroundColor) }
+        return colour
+    }
+
+    private static func hex(_ colour: NSColor) -> String {
+        let c = colour.usingColorSpace(.sRGB) ?? colour
+        return String(format: "#%02x%02x%02x", Int((c.redComponent * 255).rounded()), Int((c.greenComponent * 255).rounded()), Int((c.blueComponent * 255).rounded()))
     }
 
     private static let tightSelection = #"""
@@ -307,6 +318,156 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
     })();
     """#
 
+    struct Search: Equatable {
+        let query: String
+        /// Folded quotes too.
+        let quotes: Bool
+    }
+
+    /// An email's text, compacted, without its folded quotes and with them.
+    struct PlainText {
+        let text: String
+        let all: String
+    }
+
+    /// find-in-email.ts, except that matches are painted in a layer like the selection above.
+    private static let findBridge = #"""
+    (() => {
+      const fold = (value) => value.normalize("NFD").replace(/[\p{M}\p{Cf}]/gu, "").toLowerCase();
+      const compact = (value) => fold(value).replace(/\s+/g, "");
+
+      const plainText = (html) => {
+        const { body } = new DOMParser().parseFromString(html, "text/html");
+        for (const hidden of body.querySelectorAll('style, script, title, summary, [hidden], [style*="display:none"], [style*="display: none"]')) hidden.remove();
+        const all = compact(body.textContent);
+        for (const quote of body.querySelectorAll("details.bolty-quote")) quote.remove();
+        return [compact(body.textContent), all];
+      };
+
+      const find = (query, quotes) => {
+        const needle = fold(query).replace(/\s+/g, " ").trim();
+        const body = document.body;
+        if (!needle || !body) return [];
+
+        const opened = quotes ? [...document.querySelectorAll("details.bolty-quote:not([open])")] : [];
+        for (const quote of opened) quote.open = true;
+
+        const boxes = new Map();
+        const boxOf = (element) => {
+          let box = boxes.get(element);
+          if (!box) {
+            let block = element;
+            while (block !== body && block.parentElement && /^(inline|contents)$/.test(getComputedStyle(block).display)) block = block.parentElement;
+            const visible = element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !element.closest("summary, details:not([open])");
+            boxes.set(element, (box = { block, visible }));
+          }
+          return box;
+        };
+
+        // The folded text, and where each of its characters came from.
+        let text = "", block = null, last = null;
+        const nodes = [], starts = [], ends = [];
+        const push = (value, node, start, end) => {
+          for (const char of value.split("")) {
+            if (char === " " && (!text || /\s$/.test(text))) continue;
+            text += char;
+            nodes.push(node);
+            starts.push(start);
+            ends.push(end);
+          }
+        };
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (node.nodeType === 1) {
+            if (node.tagName === "BR" && last) push(" ", last, last.length, last.length);
+            continue;
+          }
+          const box = boxOf(node.parentElement);
+          if (!box.visible) continue;
+          if (box.block !== block && last) push("\n", last, last.length, last.length);
+          block = box.block;
+          last = node;
+          let offset = 0;
+          for (const char of node.data) {
+            const end = offset + char.length;
+            push(/\s/.test(char) ? " " : char < "\x80" ? char.toLowerCase() : fold(char), node, offset, end);
+            offset = end;
+          }
+        }
+
+        const found = [];
+        for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + needle.length)) {
+          const range = document.createRange();
+          const end = at + needle.length - 1;
+          range.setStart(nodes[at], starts[at]);
+          range.setEnd(nodes[end], ends[end]);
+          found.push(range);
+        }
+        for (const quote of opened) if (!found.some((range) => range.intersectsNode(quote))) quote.open = false;
+        return found;
+      };
+
+      const style = document.createElement("style");
+      style.textContent = "#bolty-find { position: absolute; inset: 0; pointer-events: none; z-index: 2147483646; mix-blend-mode: var(--bolty-selection-blend, multiply); }"
+        + " #bolty-find div { position: absolute; border-radius: 2px; background: var(--bolty-find); }"
+        + " #bolty-find .current { background: var(--bolty-find-current); }";
+      document.head.appendChild(style);
+      const layer = document.createElement("div");
+      layer.id = "bolty-find";
+      document.documentElement.appendChild(layer);
+
+      let ranges = [], current = -1;
+      const paint = () => {
+        const marks = [];
+        ranges.forEach((range, index) => {
+          for (const r of range.getClientRects()) {
+            if (r.width < 0.5 || r.height <= 0) continue;
+            const mark = document.createElement("div");
+            if (index === current) mark.className = "current";
+            mark.style.cssText = `left:${r.left + scrollX}px;top:${r.top + scrollY}px;width:${r.width}px;height:${r.height}px`;
+            marks.push(mark);
+          }
+        });
+        layer.replaceChildren(...marks);
+      };
+      window.addEventListener("resize", () => ranges.length && paint());
+
+      window.__boltyFind = {
+        plainText,
+        paint,
+        search(query, quotes, index) {
+          ranges = find(query, quotes);
+          current = index;
+          paint();
+          return ranges.length;
+        },
+        mark(index) {
+          current = index;
+          paint();
+        },
+        /** Where a match is in the email. */
+        place(index) {
+          const r = ranges[index]?.getBoundingClientRect();
+          return r ? [r.top + scrollY, r.height] : null;
+        },
+      };
+      webkit.messageHandlers.ready.postMessage(null);
+    })();
+    """#
+
+    /// Text to mark; nil for none.
+    @ObservationIgnored var search: Search? {
+        didSet {
+            guard oldValue != search else { return }
+            marked = -1
+            runSearch()
+        }
+    }
+    @ObservationIgnored private var marked = -1
+    /// How many matches the last search found.
+    private(set) var matches: (search: Search, count: Int)?
+    @ObservationIgnored private var ready = false
+
     /// Content height once laid out; 0 until the first measurement.
     private(set) var height: CGFloat = 0
     @ObservationIgnored private(set) var renderedWith: RenderOptions?
@@ -393,6 +554,10 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
         config.userContentController.addUserScript(WKUserScript(
             source: Self.tightSelection, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient
         ))
+        config.userContentController.add(resize, contentWorld: .defaultClient, name: "ready")
+        config.userContentController.addUserScript(WKUserScript(
+            source: Self.findBridge, injectionTime: .atDocumentEnd, forMainFrameOnly: true, in: .defaultClient
+        ))
         webView = PassthroughWebView(frame: CGRect(x: 0, y: 0, width: width, height: 1), configuration: config)
         super.init()
         handler.target = self
@@ -417,7 +582,72 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
         trackers = rendered.trackers
         guard rendered.document != document else { return }
         document = rendered.document
+        ready = false
         webView.loadHTMLString(document, baseURL: nil)
+    }
+
+    /// The email's text is there, though its images may still be loading.
+    fileprivate func becomeReady() {
+        ready = true
+        let dark = renderedWith?.appearance == .dark && !lightCanvas
+        let palette = dark ? Palette.dark : .light
+        webView.evaluateJavaScript("""
+            document.documentElement.style.setProperty('--bolty-selection', '\(Self.selectionColour(dark: dark))');
+            document.documentElement.style.setProperty('--bolty-selection-blend', '\(dark ? "screen" : "multiply")');
+            document.documentElement.style.setProperty('--bolty-find', '\(Self.hex(NSColor(palette.find)))');
+            document.documentElement.style.setProperty('--bolty-find-current', '\(Self.hex(NSColor(palette.findCurrent)))');
+            """, in: nil, in: .defaultClient)
+        if search != nil { runSearch() }
+    }
+
+    private func runSearch() {
+        guard let search else {
+            matches = nil
+            if ready { webView.evaluateJavaScript("window.__boltyFind?.search('', false, -1)", in: nil, in: .defaultClient) }
+            return
+        }
+        guard ready else { return }
+        Task {
+            let count = await call("return window.__boltyFind.search(query, quotes, index)", ["query": search.query, "quotes": search.quotes, "index": marked])
+            guard self.search == search, let count = count as? Int else { return }
+            matches = (search, count)
+        }
+    }
+
+    /// Marks one match more strongly than the rest; none for nil.
+    func markMatch(_ index: Int?) async {
+        marked = index ?? -1
+        _ = await call("window.__boltyFind?.mark(index)", ["index": marked])
+    }
+
+    /// Scrolls the reader to a match unless it already shows. Returns whether it was in place.
+    func revealMatch(_ index: Int) async -> Bool {
+        guard let place = await call("return window.__boltyFind?.place(index) ?? null", ["index": index]) as? [NSNumber], place.count == 2,
+              let scroll = webView.enclosingScrollView, let page = scroll.documentView else { return false }
+        let clip = scroll.contentView
+        let top = webView.convert(NSPoint(x: 0, y: place[0].doubleValue), to: page).y
+        let bottom = top + place[1].doubleValue
+        // Clear of the find bar above and the hints below.
+        let shown = (clip.bounds.minY + 56)...(clip.bounds.maxY - 72)
+        if shown.contains(top), shown.contains(bottom) { return true }
+        let target = max(0, min((top + bottom) / 2 - clip.bounds.height / 2, page.frame.height - clip.bounds.height))
+        guard abs(target - clip.bounds.minY) > 1 else { return true }
+        clip.scroll(to: NSPoint(x: clip.bounds.minX, y: target))
+        scroll.reflectScrolledClipView(clip)
+        return false
+    }
+
+    /// Reads other emails' text here, in documents that never show or load anything.
+    func plainTexts(_ documents: [String: String]) async -> [String: PlainText] {
+        for _ in 0..<100 where !ready { try? await Task.sleep(for: .milliseconds(20)) }
+        let ids = Array(documents.keys)
+        let read = await call("return documents.map(window.__boltyFind.plainText)", ["documents": ids.map { documents[$0]! }])
+        guard let read = read as? [[String]], read.count == ids.count else { return [:] }
+        return Dictionary(uniqueKeysWithValues: zip(ids, read.map { PlainText(text: $0[0], all: $0[1]) }))
+    }
+
+    private func call(_ script: String, _ arguments: [String: Any]) async -> Any? {
+        try? await webView.callAsyncJavaScript(script, arguments: arguments, in: nil, contentWorld: .defaultClient)
     }
 
     fileprivate func hover(_ url: String) {
@@ -443,11 +673,6 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         measure()
-        let dark = renderedWith?.appearance == .dark && !lightCanvas
-        webView.evaluateJavaScript("""
-            document.documentElement.style.setProperty('--bolty-selection', '\(Self.selectionColour(dark: dark))');
-            document.documentElement.style.setProperty('--bolty-selection-blend', '\(dark ? "screen" : "multiply")');
-            """, in: nil, in: .defaultClient)
         // Late-loading images and fonts change height after didFinish.
         for delay in [0.3, 1.0, 2.5] {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in self?.measure() }
@@ -565,6 +790,8 @@ final class EmailBody: NSObject, WKNavigationDelegate, WKDownloadDelegate {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.measure() }
                     return
                 }
+                // Its text may have moved.
+                if self.search != nil { self.webView.evaluateJavaScript("window.__boltyFind?.paint()", in: nil, in: .defaultClient) }
                 let h = CGFloat(pair[1].doubleValue)
                 guard h > 0, abs(self.height - h) > 1 else { return }
                 self.height = h
@@ -759,6 +986,8 @@ private final class ResizeProxy: NSObject, WKScriptMessageHandler {
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.name == "link" {
             target?.hover(message.body as? String ?? "")
+        } else if message.name == "ready" {
+            target?.becomeReady()
         } else if let y = message.body as? NSNumber {
             target?.scroll(to: CGFloat(y.doubleValue))
         } else {

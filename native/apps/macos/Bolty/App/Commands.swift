@@ -51,6 +51,7 @@ extension AppModel {
         case .forward: startReply(.forward)
         case .copyMessage: copyMessage()
         case .openInGmail: openInGmail()
+        case .findInThread: if surface == .focus { openFind() } else { run(.openSearch) }
         case .compose: compose()
         case .toggleTheme: toggleTheme()
         case .toggleAvatars: updateSettings { $0.senderAvatars.toggle() }
@@ -92,6 +93,7 @@ extension AppModel {
         var actions: [PaletteAction] = []
         for entry in UI.spec.palette {
             if entry.scope == .thread && current == nil { continue }
+            if entry.action == .findInThread && surface != .focus { continue }
             if entry.action == (allRead ? .markRead : .markUnread) { continue }
             if entry.scope == .account && activeAccount == nil { continue }
             let on = (entry.action == .toggleTheme && dark) || (entry.action == .toggleAvatars && settings.senderAvatars)

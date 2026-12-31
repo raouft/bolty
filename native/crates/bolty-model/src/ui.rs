@@ -67,6 +67,8 @@ pub enum Command {
     CopyMessage,
     /// Opens the thread in Gmail in the browser.
     OpenInGmail,
+    /// Searches the open thread's emails; searches mail when none is open.
+    FindInThread,
     Compose,
     ToggleTheme,
     ToggleAvatars,
@@ -244,6 +246,10 @@ fn key_bindings() -> Vec<KeyBinding> {
             command: true,
             ..bind("c", CopyMessage)
         },
+        KeyBinding {
+            command: true,
+            ..bind("f", FindInThread)
+        },
         bind("Enter", Open),
         bind("ArrowDown", Down),
         bind("ArrowUp", Up),
@@ -378,6 +384,8 @@ fn help() -> Vec<HelpSection> {
                 ("Copy conversation", &["⌘c ⌘c"]),
                 ("Paste copy as new draft", &["⌘v"]),
                 ("Open in Gmail", &["o g"]),
+                ("Find in conversation", &["⌘f"]),
+                ("Next / previous match", &["⌘g", "⌘⇧g"]),
             ],
         ),
         section(
@@ -458,6 +466,18 @@ fn palette() -> Vec<PaletteEntry> {
                 &["O", "G"],
                 Thread,
                 OpenInGmail,
+            )
+        },
+        // Each UI shows it only while the thread is open.
+        PaletteEntry {
+            keywords: s("search text"),
+            ..entry(
+                "find-in-thread",
+                "Find in conversation…",
+                "",
+                &["⌘", "F"],
+                Thread,
+                FindInThread,
             )
         },
     ];

@@ -453,6 +453,11 @@ export function createShortcutController({
         return copyMessage();
       case 'OpenInGmail':
         return openInGmail();
+      case 'FindInThread':
+        if (ws.workspaceSurface !== 'focus') return run('OpenSearch');
+        ws.findOpen = true;
+        ws.findFocus += 1;
+        return;
       case 'Compose':
         return openingComposer(() => compose(ws, 'New'));
       case 'ToggleTheme':
@@ -524,6 +529,21 @@ export function createShortcutController({
       ev.preventDefault();
       openSettings(ws);
       return;
+    }
+
+    // The find bar works over a reply too, and its field keeps its own keys (FindBar.svelte).
+    if (ws.workspaceSurface === 'focus') {
+      if (ws.findOpen && key === 'Escape' && !ws.helpOpen && !ws.openMenu) {
+        ev.preventDefault();
+        ws.findOpen = false;
+        return;
+      }
+      if (commandForKey(ev, null) === 'FindInThread') {
+        ev.preventDefault();
+        void run('FindInThread');
+        return;
+      }
+      if (ws.findOpen && (ev.target as Element).closest?.('[data-find-bar]')) return;
     }
 
     // Inline replies keep the reader's surface, so key off the open draft rather than the surface.

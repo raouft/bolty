@@ -186,6 +186,7 @@
 		for (const entry of UI_SPEC.palette) {
 			if (entry.scope === "thread" && !paletteCurrent) continue;
 			if (entry.action === (paletteAllRead ? "MarkRead" : "MarkUnread")) continue;
+			if (entry.action === "FindInThread" && ws.workspaceSurface !== "focus") continue;
 			if (entry.scope === "account" && !ws.activeAccount) continue;
 			const on =
 				(entry.action === "ToggleTheme" && ws.isDarkTheme) ||

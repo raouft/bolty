@@ -9,6 +9,7 @@ final class FocusModel {
     private(set) var detail: ThreadDetail?
     /// Message id → its prepared body, shared with the reader cache.
     private(set) var bodies: [String: EmailBody] = [:]
+    let find = ThreadFind()
     private var sentAs: [String: String] = [:]
     /// Fixed when the thread opens, so marking it read doesn't collapse what you're reading
     /// (FocusView.svelte `openIds`); clicks flip a message.
@@ -33,6 +34,7 @@ final class FocusModel {
         self.reader = reader
         self.onUnread = onUnread
         self.onLoadFailed = onLoadFailed
+        find.model = self
         if let entry = reader.entry(key) { apply(entry) }
         if detail == nil || reader.isStale(key) { Task { await load() } }
     }
@@ -49,7 +51,7 @@ final class FocusModel {
     /// Messages shown expanded; the newest is always open, including one that arrives while reading.
     var openIds: Set<String> {
         guard let detail else { return [] }
-        var open = (initialOpen ?? Set(detail.openMessageIds)).symmetricDifference(toggled)
+        var open = (initialOpen ?? Set(detail.openMessageIds)).symmetricDifference(toggled).union(find.found)
         if let newest = detail.openMessageIds.last { open.insert(newest) }
         return open
     }
@@ -81,12 +83,38 @@ final class FocusModel {
     }
 
     func toggle(_ id: String) {
+        if find.found.contains(id) {
+            find.drop(id)
+            if isCollapsed(id) { return }
+        }
         if toggled.contains(id) { toggled.remove(id) } else { toggled.insert(id) }
+        loadBody(id)
+    }
+
+    /// Whether only the find bar holds it open.
+    private func isCollapsed(_ id: String) -> Bool { initialOpen?.contains(id) == toggled.contains(id) }
+
+    /// Emails the find bar opened stay open once it closes.
+    func keepOpen(_ ids: Set<String>) {
+        for id in ids where isCollapsed(id) {
+            if toggled.contains(id) { toggled.remove(id) } else { toggled.insert(id) }
+        }
+    }
+
+    func loadBody(_ id: String) {
         guard bodies[id] == nil, let message = detail?.messages.first(where: { $0.id == id }) else { return }
         Task {
             let body = await reader.body(for: message, key: key)
             bodies[id] = body
+            find.refresh()
         }
+    }
+
+    /// Text to test a search against, by message id.
+    func plainTexts(of messages: [Message]) async -> [String: EmailBody.PlainText] {
+        guard let body = newestBody else { return [:] }
+        let documents = await reader.documents(messages)
+        return await body.plainTexts(documents)
     }
 
     func toggleHeader(_ id: String) {
@@ -103,6 +131,7 @@ final class FocusModel {
             markedRead = true
             onUnread(key)
         }
+        find.refresh()
     }
 
     func refreshIfShowing(accountId: String, threadIds: [String]) {

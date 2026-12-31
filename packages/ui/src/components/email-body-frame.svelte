@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, untrack } from "svelte";
 	import { recordPerformanceMetric } from "../performance";
 	import { startFrameDocumentMeasurement } from "./email-frame-lifecycle";
 
 	import { core, type Attachment, type RenderedEmail } from "../core";
+	import { findInEmail, markMatches, type EmailMatches } from "./find-in-email";
 	import { resolveInlineImages } from "./inline-images";
 	import { getUiPlatform } from "../platform";
 
@@ -84,6 +85,8 @@
 		ontrackers,
 		onmailto,
 		onhoverlink,
+		find = null,
+		onfind,
 	}: {
 		html?: string;
 		text?: string;
@@ -104,6 +107,10 @@
 		onmailto?: (url: string) => void;
 		/** Reports the address of the link under the pointer, and "" once it leaves. */
 		onhoverlink?: (url: string) => void;
+		/** Text to mark, in folded quotes too if `quotes`, and which match is current. */
+		find?: { query: string; quotes: boolean; current: number } | null;
+		/** Reports the matches, and null once they're gone. */
+		onfind?: (matches: EmailMatches | null) => void;
 	} = $props();
 
 	let rendered = $state<RenderedEmail | null>(null);
@@ -202,6 +209,45 @@
 		frames = visibleFrame ? [visibleFrame, nextFrame] : [nextFrame];
 	});
 
+	// The visible email; replaced once everything in it has loaded, so a search covers all of it.
+	let page = $state.raw<{ doc: Document; iframe: HTMLIFrameElement } | null>(null);
+	let matches = $state.raw<Range[]>([]);
+	const findQuery = $derived(find?.query ?? "");
+	const findQuotes = $derived(find?.quotes ?? false);
+	const findCurrent = $derived(find?.current ?? -1);
+
+	function showPage(frameId: number) {
+		const iframe = frameElements.get(frameId);
+		const visible = frames.some((frame) => frame.id === frameId && frame.status === "visible");
+		if (visible && iframe?.contentDocument) page = { doc: iframe.contentDocument, iframe };
+	}
+
+	$effect(() => {
+		if (!page || !findQuery) return;
+		const { doc, iframe } = page;
+		const found = findInEmail(doc, findQuery, findQuotes);
+		matches = found;
+		untrack(() =>
+			onfind?.({
+				count: found.length,
+				rect: (index) => {
+					const rect = found[index]?.getBoundingClientRect();
+					const frame = iframe.getBoundingClientRect();
+					return rect ? new DOMRect(frame.x + rect.x, frame.y + rect.y, rect.width, rect.height) : null;
+				},
+			}),
+		);
+		return () => {
+			matches = [];
+			markMatches(doc, [], -1, iframe);
+			onfind?.(null);
+		};
+	});
+
+	$effect(() => {
+		if (page && matches.length) markMatches(page.doc, matches, findCurrent, page.iframe);
+	});
+
 	function registerFrame(node: HTMLIFrameElement, frameId: number) {
 		frameElements.set(frameId, node);
 		const stopMeasurement = startFrameDocumentMeasurement({
@@ -211,6 +257,7 @@
 				if (height !== null) {
 					promotePendingFrame(frameId, height);
 				}
+				if (node.contentDocument !== page?.doc) showPage(frameId);
 			},
 		});
 
@@ -509,6 +556,7 @@
 		if (height !== null) {
 			promotePendingFrame(frameId, height);
 		}
+		showPage(frameId);
 
 		window.setTimeout(() => updateFrameHeight(frameId), 50);
 		window.setTimeout(() => updateFrameHeight(frameId), 250);

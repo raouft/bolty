@@ -12,6 +12,8 @@ export class MessageFolds {
   #initialOpen = new Set<string>();
   #toggled = new SvelteSet<string>();
   #showAll = $state(false);
+  /** Collapsed messages the find bar opened; kept open once it closes. */
+  #found = $state.raw<ReadonlySet<string>>(new Set());
 
   constructor(detail: () => ThreadDetail | null) {
     this.#detail = detail;
@@ -20,6 +22,7 @@ export class MessageFolds {
       untrack(() => {
         this.#toggled.clear();
         this.#showAll = false;
+        this.#found = new Set();
       });
     });
   }
@@ -69,6 +72,7 @@ export class MessageFolds {
       if (open.has(id)) open.delete(id);
       else open.add(id);
     }
+    for (const id of this.#found) open.add(id);
     // Includes a newest message that arrives while reading.
     if (this.newestId) open.add(this.newestId);
     return open;
@@ -95,7 +99,26 @@ export class MessageFolds {
     return { starts, hidden };
   });
 
+  showFound(ids: Iterable<string>) {
+    this.#found = new Set(ids);
+  }
+
+  keepFound() {
+    const found = this.#found;
+    this.#found = new Set();
+    for (const id of found) if (this.#collapsed(id)) this.toggle(id);
+  }
+
+  /** Whether only the find bar holds it open. */
+  #collapsed(id: string) {
+    return this.#initialOpen.has(id) === this.#toggled.has(id);
+  }
+
   toggle(id: string) {
+    if (this.#found.has(id)) {
+      this.#found = new Set([...this.#found].filter((found) => found !== id));
+      if (this.#collapsed(id)) return;
+    }
     if (this.#toggled.has(id)) this.#toggled.delete(id);
     else this.#toggled.add(id);
   }

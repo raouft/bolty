@@ -63,6 +63,7 @@
     "reader": {
       "extension": [
         "components/AttachmentPreview.svelte",
+        "components/FindBar.svelte",
         "components/FocusView.svelte",
         "workspace/attachment-preview.ts",
         "workspace/message-folds.svelte.ts",
@@ -70,13 +71,17 @@
         "components/PageTitle.svelte",
         "components/email-body-frame.svelte",
         "components/email-frame-lifecycle.ts",
-        "components/inline-images.ts"
+        "components/find-in-email.ts",
+        "components/inline-images.ts",
+        "workspace/thread-find.svelte.ts"
       ],
       "macos": [
         "Features/Focus/EmailBodyView.swift",
+        "Features/Focus/FindBar.swift",
         "Features/Focus/FocusModel.swift",
         "Features/Focus/FocusView.swift",
         "Features/Focus/ReaderCache.swift",
+        "Features/Focus/ThreadFind.swift",
         "Features/Shell/PageHeader.swift"
       ]
     },

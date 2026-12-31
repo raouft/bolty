@@ -76,6 +76,7 @@ struct FocusView: View {
                                   let newest = detail.openMessageIds.last else { return }
                             proxy.scrollTo(model.rowId(newest), anchor: .top)
                         }
+                        .task(id: model.find.current) { await showMatch(model.find.current, proxy) }
                         // A reply takes its composer's place as it's sent.
                         .onChange(of: laidOut(detail) ? detail.messages.last(where: \.isSending)?.id : nil) { _, id in
                             if let id { proxy.scrollTo(id, anchor: .top) }
@@ -104,6 +105,13 @@ struct FocusView: View {
 
             if app.composer == nil {
                 hintBar
+            }
+
+            if model.find.isOpen {
+                FindBar(find: model.find)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, 40)
+                    .padding(.top, 56)
             }
 
             HoveredLink(model: model)
@@ -154,6 +162,24 @@ struct FocusView: View {
     private func laidOut(_ detail: ThreadDetail) -> Bool {
         let open = model.openIds
         return detail.messages.allSatisfy { !open.contains($0.id) || (model.bodies[$0.id]?.height ?? 0) > 0 }
+    }
+
+    /// Scrolls to the find bar's current match, again while emails above it are still sizing.
+    private func showMatch(_ match: ThreadFind.Match?, _ proxy: ScrollViewProxy) async {
+        for (id, body) in model.bodies where body.search != nil { await body.markMatch(id == match?.id ? match?.index : nil) }
+        guard let match, let body = model.bodies[match.id] else { return }
+        var steady = 0
+        for _ in 0..<50 where steady < 4 {
+            guard !Task.isCancelled, let detail = model.detail else { return }
+            if body.webView.enclosingScrollView == nil {
+                proxy.scrollTo(model.rowId(match.id), anchor: .top)
+                steady = 0
+            } else {
+                let inPlace = await body.revealMatch(match.index)
+                steady = inPlace && laidOut(detail) ? steady + 1 : 0
+            }
+            try? await Task.sleep(for: .milliseconds(40))
+        }
     }
 
     private var hintBar: some View {

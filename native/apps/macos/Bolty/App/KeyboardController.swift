@@ -93,6 +93,8 @@ final class KeyboardController {
 
         if app.surface == .settings { return handleSettings(event, app: app) }
 
+        if let handled = handleFind(event, app: app) { return handled }
+
         if let composer = app.composer {
             // An open suggestion list owns the arrows, Return, Tab and Esc (RecipientInput.svelte).
             let suggestions = composer.suggestions
@@ -250,6 +252,32 @@ final class KeyboardController {
         default:
             return false
         }
+        return true
+    }
+
+    /// ⌘F over a reply too, and the find bar's own keys. Nil leaves the key to the thread (shortcuts.ts, FindBar.svelte).
+    private func handleFind(_ event: NSEvent, app: AppModel) -> Bool? {
+        guard app.surface == .focus, let find = app.focus?.find else { return nil }
+        let flags = event.modifierFlags.intersection([.command, .shift, .option, .control])
+        let key = event.charactersIgnoringModifiers?.lowercased()
+        if flags == .command && key == "f" {
+            app.run(.findInThread)
+            return true
+        }
+        guard find.isOpen, !app.helpOpen, app.openMenu == nil else { return nil }
+        // Return and Esc belong to a character still being composed.
+        if find.fieldFocused, (NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() == true { return false }
+        if event.keyCode == KeyCode.escape {
+            app.closeFind()
+            return true
+        }
+        if flags.subtracting(.shift) == .command && key == "g" {
+            find.step(flags.contains(.shift) ? -1 : 1)
+            return true
+        }
+        guard find.fieldFocused else { return nil }
+        guard event.keyCode == KeyCode.returnKey else { return false }
+        find.step(flags.contains(.shift) ? -1 : 1)
         return true
     }
 
