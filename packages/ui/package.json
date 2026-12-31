@@ -9,6 +9,7 @@
       "default": "./src/index.ts"
     },
     "./app.css": "./src/app.css",
+    "./platform": "./src/platform.ts",
     "./settings": "./src/settings.ts"
   },
   "scripts": {

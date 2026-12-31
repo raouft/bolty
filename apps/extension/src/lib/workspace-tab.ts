@@ -1,4 +1,5 @@
-import { appTabHash, type AppTabOptions } from '@bolty/ui';
+// Not '@bolty/ui': the background worker loads this file, and Svelte needs a DOM as soon as it is imported.
+import { appTabHash, type AppTabOptions } from '@bolty/ui/platform';
 
 // The full app is the web app (apps/web), which reaches this extension's engine over an external port.
 export const WEB_APP_URL = new URL(import.meta.env.WXT_WEB_APP_URL);

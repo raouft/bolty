@@ -7,6 +7,8 @@ import tailwindcss from '@tailwindcss/vite';
 import { type Plugin, loadEnv } from 'vite';
 import { defineConfig } from 'wxt';
 
+import { checkBackground } from './check-background';
+
 const appRoot = process.cwd();
 const workspaceRoot = resolve(appRoot, '../..');
 const ENV_KEYS = ['WXT_RELAY_URL', 'WXT_GOOGLE_CLIENT_ID', 'WXT_EXTENSION_KEY', 'WXT_WEB_APP_URL'] as const;
@@ -70,6 +72,9 @@ function devLog(): Plugin {
 
 export default defineConfig({
   hooks: {
+    'build:done': (wxt) => {
+      if (wxt.config.mode === 'production') checkBackground(resolve(wxt.config.outDir, 'background.js'));
+    },
     // The offscreen engine is bundled once at startup (offscreen/index.html), so a new core
     // (scripts/dev-core.ts) or an offscreen edit needs a rebuild; Vite then reloads open pages.
     'server:started': (_wxt, server) => {
